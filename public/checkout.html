@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkout | Food Catalysts</title><link rel="icon" href="/fc_logo.png"><link rel="stylesheet" href="/css/app.css?v=10"><meta name="robots" content="noindex"></head>
+<body data-page="checkout">
+<div class="wrap checkout-page">
+  <div class="checkout-heading">
+    <div><p class="checkout-eyebrow">FOOD CATALYSTS ? SECURE CHECKOUT</p><h1>Complete your order</h1><p class="muted">Review your course and details before opening Razorpay.</p></div>
+    <a class="checkout-back" href="/cart" aria-label="Back to cart">? Back to cart</a>
+  </div>
+  <div id="msg" class="msg" role="alert"></div>
+  <div id="testnote" class="checkout-testnote" hidden><strong>Razorpay test mode</strong><span>Payments here are simulated. A QR code in this mode will not collect real money. Use an available Razorpay test payment method to check the checkout flow.</span></div>
+  <div class="co" id="co" hidden>
+    <div class="checkout-main">
+      <section class="card checkout-card" aria-labelledby="order-heading">
+        <div class="checkout-section-head"><span class="checkout-step">1</span><div><h2 id="order-heading">Order summary</h2><p>Everything included in your purchase</p></div></div>
+        <div id="lines"></div><div id="notes"></div>
+      </section>
+      <label class="bumpbox" id="bump" hidden><input type="checkbox" id="bumpchk"><span id="bumptxt"></span></label>
+      <section class="card checkout-card" aria-labelledby="details-heading">
+        <div class="checkout-section-head"><span class="checkout-step">2</span><div><h2 id="details-heading">Billing details</h2><p>Used for your receipt and invoice</p></div></div>
+        <div class="checkout-fields">
+          <div><label for="bn">Full name</label><input id="bn" autocomplete="name" required></div>
+          <div><label for="be">Email address</label><input id="be" type="email" autocomplete="email" required></div>
+          <div><label for="bp">Phone number <span class="field-optional">Optional</span></label><input id="bp" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="10-digit mobile number"></div>
+          <div><label for="bs">State for invoice</label><select id="bs" required><option value="">Select your state</option></select></div>
+        </div>
+        <p class="checkout-info">Your digital materials appear in your dashboard after payment. No delivery address is needed.</p>
+      </section>
+    </div>
+    <aside class="checkout-aside"><section class="card checkout-card checkout-payment" aria-labelledby="payment-heading">
+      <div class="checkout-section-head"><span class="checkout-step">3</span><div><h2 id="payment-heading">Payment</h2><p>Confirm the final amount</p></div></div>
+      <label for="cp">Coupon code <span class="field-optional">Optional</span></label>
+      <div class="coupon"><input id="cp" placeholder="Enter a code" autocomplete="off"><button class="btn ghost" id="cpb" type="button">Apply</button></div>
+      <div id="cpmsg" class="small" aria-live="polite"></div>
+      <div id="rows" class="checkout-totals"></div>
+      <label class="agree"><input type="checkbox" id="agree"><span>I agree to the <a href="/legal/terms" target="_blank" rel="noopener">Terms &amp; Conditions</a> and <a href="/legal/refund" target="_blank" rel="noopener">Refund Policy</a>.</span></label>
+      <button class="btn buy big block" id="pay" type="button">Pay securely</button>
+      <p class="secure">Secure payment powered by Razorpay<br>UPI ? Cards ? Net banking ? Wallets</p>
+      <div id="demonote" class="small checkout-demo" hidden>Demo mode: the payment window is simulated.</div>
+    </section></aside>
+  </div>
+</div>
+<script src="/js/common.js?v=7"></script><script src="/js/shop.js?v=3"></script><script src="/js/checkout.js?v=4"></script>
+</body></html>

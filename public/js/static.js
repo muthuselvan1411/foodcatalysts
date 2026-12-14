@@ -1,0 +1,2 @@
+FC.topbar(['/free-quiz', '/demo-classes', '/youtube-classes'].includes(location.pathname) ? location.pathname : location.pathname.startsWith('/papers') ? '/papers' : location.pathname.startsWith('/syllabus') ? '/syllabus' : location.pathname.startsWith('/course') ? '/course' : location.pathname === '/' ? '/' : '');
+document.querySelectorAll('form.filters select').forEach(s => { s.onchange = () => s.form.submit(); });

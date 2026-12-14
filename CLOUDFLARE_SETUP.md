@@ -1,0 +1,13 @@
+# Cloudflare R2 setup for private video storage
+
+Cloudflare is used for **storage and direct delivery of encrypted video bytes only**. FFmpeg processing, authorization, PDFs, accounts and the database stay on the VPS. No Cloudflare Worker is used.
+
+1. Create a private R2 Standard bucket for video. Do not enable public `r2.dev` or a public custom domain for paid videos. Create scoped R2 S3 API credentials. Keep them in the VPS environment file only.
+2. Configure bucket CORS for the exact website origin. Allow `GET` and `HEAD` for playback, plus `PUT` for signed multipart uploads from the admin browser. Allow `Content-Type` and expose `ETag` for multipart upload responses; include `Range` if range playback is used. Browser playback follows a short-lived signed redirect from the website to the R2 S3 API endpoint. Avoid a wildcard origin for private content.
+3. Set `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_MEDIA_BUCKET` and `R2_GET_URL_TTL=90` on a staging VPS. Keep `STORAGE_PROVIDER=local` until the processing/upload pipeline is fully connected; the R2 video redirect path uses its own adapter when a video is marked `storage='r2'`.
+4. Run `node scripts/migrate_media.js` first without flags. After confirming the inventory and configuring R2, `node scripts/migrate_media.js --apply` copies existing encrypted HLS objects and verifies their size and SHA-256 metadata. It uploads playlists last. It does **not** delete local sources or activate R2 playback.
+5. Run `node scripts/activate_r2_video.js VIDEO_ID` to compare every copied object with its local source. After a staged browser playback test, run it with `--apply` to switch that one video. Use `--local` to roll it back; the original files are retained. Also test expired URLs, logout, another student's account, seeking, long playback, mobile browsers and CORS.
+
+R2 [presigned URLs](https://developers.cloudflare.com/r2/api/s3/presigned-urls/) work with the S3 API hostname and grant access to whoever has the URL until expiry. They cannot be used on a custom R2 domain. [R2 CORS configuration](https://developers.cloudflare.com/r2/buckets/cors/) is required for browser requests. The VPS never sends video segment bytes in R2 mode; it sends authenticated redirects. R2 still charges for storage and operations even though standard egress is free.
+
+No account credentials are available in this workspace, so live R2 upload, playback and CORS checks remain untested. The copy tool handles both existing single-rendition and nested adaptive HLS objects. Direct multipart admin upload and adaptive processing are implemented locally but require staging validation with a real private bucket. The PWA requires internet to stream lectures.

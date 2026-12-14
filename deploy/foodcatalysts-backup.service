@@ -1,0 +1,15 @@
+[Unit]
+Description=Food Catalysts verified database and media backup
+
+[Service]
+Type=oneshot
+User=foodcatalysts
+Group=foodcatalysts
+Environment=APP_DIR=/opt/food-catalysts/current
+Environment=DATA_DIR=/var/lib/food-catalysts
+EnvironmentFile=-/etc/food-catalysts/backup.env
+ExecStart=/bin/bash /opt/food-catalysts/current/deploy/backup.sh
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/food-catalysts

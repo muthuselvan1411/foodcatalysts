@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Login / Sign up | Food Catalysts</title><link rel="icon" href="/fc_logo.png"><link rel="stylesheet" href="/css/app.css?v=8"><meta name="robots" content="noindex"></head>
+<body data-page="login">
+<div class="wrap"><div class="card auth">
+  <div style="text-align:center"><img src="/fc_logo.png" alt="" width="64" height="64" style="border-radius:50%;background:var(--cream)"><h1 style="margin:8px 0 2px" id="ttl">Login or sign up</h1>
+  <p class="muted small" style="margin-top:0" id="sub">We will email you a one-time sign-in code.</p></div>
+  <div id="msg" class="msg"></div>
+  <form id="send"><label for="otp-email">Email address</label><input id="otp-email" name="email" type="email" autocomplete="email" required><button class="btn buy block big" style="margin-top:14px">Send email code</button></form>
+  <form id="verify" hidden><p class="small muted">Enter the 6-digit code sent to <b id="sent-to"></b>.</p><label for="code">Email code</label><input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required><button class="btn buy block big" style="margin-top:14px">Continue</button><button type="button" class="btn ghost block" id="change-email" style="margin-top:8px">Change email</button></form>
+  <form id="profile" hidden><p class="small muted">Your email is verified. Add your name to create your account.</p><label for="name">Your name</label><input id="name" name="name" autocomplete="name" maxlength="80" required><button class="btn buy block big" style="margin-top:14px">Create account</button></form>
+  <details style="margin-top:18px"><summary class="small">Admin or existing account: use password</summary><form id="pw"><label for="ident">Email address</label><input id="ident" name="ident" type="email" autocomplete="email" required><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required><button class="btn block" style="margin-top:12px">Log in with password</button></form></details>
+  <p class="small muted" style="text-align:center;margin-bottom:0">By continuing you agree to the <a href="/legal/terms">Terms</a> and <a href="/legal/privacy">Privacy Policy</a>.</p>
+</div></div>
+<script src="/js/common.js?v=7"></script><script src="/js/auth.js?v=4"></script>
+</body></html>

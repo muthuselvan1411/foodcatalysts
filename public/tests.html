@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tests</title><link rel="icon" href="/fc_logo.png"><link rel="stylesheet" href="/css/app.css?v=8"><meta name="robots" content="noindex"></head>
+<body data-page="tests">
+<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h1>My mock tests</h1><a class="btn small ghost" href="/mock-tests">Find more mock tests →</a></div>
+<div class="filters" style="align-items:center">
+  <div id="view" style="display:flex;gap:6px;flex:none"><button type="button" class="btn small" data-view="chapter">📚 By chapter</button><button type="button" class="btn small ghost" data-view="type">🧩 By mock type</button></div>
+  <input id="q" placeholder="Search a mock (e.g. Unit 1, Section 30, FSS Rules)">
+  <select id="status"><option value="">All my mocks</option><option value="todo">Not taken yet</option><option value="done">Taken</option></select>
+</div>
+<div id="count" class="muted small" style="margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"></div><div id="list"></div></div>
+<script src="/js/common.js?v=7"></script><script src="/js/tests.js?v=6"></script>
+</body></html>

@@ -1,0 +1,36 @@
+FOOD CATALYSTS WEBSITE - TRY IT ON YOUR LAPTOP
+================================================
+
+1. Unzip this folder somewhere easy, e.g. Documents\Food Catalysts.
+   (Right-click the zip > Extract All. Do NOT run it from inside the zip.)
+
+2. Double-click:  "Start Food Catalysts (Windows).bat"
+   (Needs Node.js 22.13 or newer; any newer version, including 24 and 26, works.)
+   - The first time, it downloads the parts it needs (2-5 minutes, needs internet).
+   - If Windows shows "Windows protected your PC", click "More info" > "Run anyway".
+   - If Windows Firewall asks about Node.js, click "Allow".
+
+3. Your browser opens http://localhost:3000 by itself.
+   If it doesn't, open Chrome and type:  localhost:3000
+
+4. Log in as admin:
+      Email:     admin@foodcatalysts.local
+      Password:  Admin@12345
+   Then click "Admin" in the top bar. The Overview tab has a step-by-step checklist.
+
+5. To act as a student, open a Chrome Incognito window (Ctrl+Shift+N),
+   go to localhost:3000 and click "Sign up" and create an account using the code sent to their email.
+
+6. Keep the black window open while you use the site. Close it to stop the site.
+   Next time, just double-click the .bat file again; everything you added is kept
+   in the "data" folder.
+
+Things to try:
+ - Admin > Books: upload a PYQ Explanation Book volume, then open it as a student.
+ - Admin > Tests: paste quiz questions (see samples\Day1_sample_quiz_paste_format.txt).
+ - Admin > Courses (sell): create a course; it appears on the home page.
+ - Admin > Video classes: upload the Day 1 video and tick Free.
+ - Admin > Students: give your test student the course.
+Payments (Razorpay) won't work on the laptop; that's switched on when the site is online.
+
+This laptop copy is only for you to try things out. Nobody else can see it.

@@ -1,0 +1,25 @@
+[Unit]
+Description=Food Catalysts website
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=foodcatalysts
+Group=foodcatalysts
+WorkingDirectory=/opt/food-catalysts/current
+Environment=NODE_ENV=production
+Environment=BIND_HOST=127.0.0.1
+EnvironmentFile=/etc/food-catalysts/production.env
+ExecStart=/usr/bin/node /opt/food-catalysts/current/server.js
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/food-catalysts
+
+[Install]
+WantedBy=multi-user.target

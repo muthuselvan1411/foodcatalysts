@@ -1,0 +1,32 @@
+FOOD CATALYSTS WEBSITE: WHAT'S NEW (store and buying journey, built from the Website Brief)
+
+NEW LOOK
+- Colours from the brief: deep purple, cream, lime, red buttons. Poppins headings, Inter text.
+- Animated hero, count-up numbers, scroll reveals, hover lifts (switched off for people who prefer reduced motion).
+- New top menu: Catalyst Batch 1 · Materials · PYQ Books · Mock Tests · Free ▾ · About · Login · Cart.
+- Early-bird countdown strip (a real fixed deadline), sticky "Join Batch 1" bar on mobile, floating Telegram help button.
+
+NEW PAGES
+Home, Catalyst Batch 1, Unit Class Packs, Materials (filter by chapter), a page for every product with "Look inside",
+PYQ Books, Mock Tests, Compare plans, Free resources, About, Results, FAQ, Contact,
+Terms, Privacy, Refund, Shipping and Pricing pages, Cart, Checkout, Payment successful, Payment failed, Invoice.
+
+BUYING
+- 47 products: Batch 1, 10 unit packs, the 22-book set, chapter sets, 22 single books, PYQ books, mock series.
+  PRICES ARE SAMPLE PRICES. Change them in Admin → Products & prices.
+- Upgrades: students pay only the difference for what they already bought.
+- Upsell pop-up, frequently-bought-together, checkout offer (order bump), coupons, one-time offer on the success page.
+- Payment: real Razorpay when keys are in .env; until then a DEMO window labelled "NOT A REAL PAYMENT".
+- Login with mobile OTP. Until an SMS provider is set, any 6 digits work (demo). Admins use the password.
+
+STUDENT AREA
+Dashboard (continue where you stopped, progress, next mock, weak areas, announcements, locked items with upgrade price),
+Orders & Invoices, Performance (score trend, topic accuracy), Profile.
+
+ADMIN (new tabs)
+Products & prices · Coupons · Orders & refunds · Reports · Settings & website text · Announcements.
+In Tests, each test can be put into a mock series (full / chapter / topic) and a unit.
+
+BEFORE LAUNCH
+1. Set real prices.  2. Fill business address, e-mail, phone, refund days in Settings.
+3. Add Razorpay keys and an SMS provider in .env (demo mode then switches off by itself).

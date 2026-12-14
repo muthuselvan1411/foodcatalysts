@@ -1,0 +1,96 @@
+Section: Food Laws
+1. Food Safety Officer is appointed for which purpose?
+A. To manufacture food products
+B. To collect taxes
+C. To perform functions under the Food Safety Act and related rules
+D. To export food items
+Answer: C
+Explanation: Under Sec 37, the Food Safety Officer is appointed to perform the functions under the FSS Act and the rules and regulations made under it: inspecting food businesses, drawing samples, seizing unsafe food and reporting to the Designated Officer. FSOs don't manufacture or export food or collect taxes.
+
+2. What is penalty for unsafe food causing death?
+A. Imprisonment and fine
+B. Warning
+C. No action
+D. Fine only
+Answer: A
+Explanation: Under Sec 59(iv), if unsafe food causes death, the punishment is imprisonment for at least 7 years, up to life, plus a fine of at least ₹10 lakh. So it's imprisonment and fine.
+
+3. What does "Food Safety Management System" include?
+A. Only marketing strategies for food products
+B. Only packaging techniques
+C. Adoption of Good Manufacturing Practices, Good Hygienic Practices and HACCP
+D. Only food advertisement methods
+Answer: C
+Explanation: Sec 3(1)(t) defines a Food Safety Management System (FSMS) as the adoption of Good Manufacturing Practices (GMP), Good Hygienic Practices (GHP), HACCP and other practices specified by regulations for the food business.
+
+4. Which of the following is not a valid defence under the Food Safety Act?
+A. Taking all reasonable precautions
+B. Relying on information provided by another person
+C. Having a mistaken but reasonable belief
+D. Conducting reasonable checks on food
+Answer: C
+Explanation: Under Sec 80, valid defences include due diligence (taking all reasonable precautions), relying on information from another person (e.g. a supplier), and conducting reasonable checks. Sec 80(C) specifically says a mistaken but reasonable belief is NOT a defence. So C is the answer. (The video key B was wrong.)
+
+5. Who appoints Food Safety Officer?
+A. Central Govt.
+B. Court
+C. State Govt.
+D. Food Business Operator
+Answer: C
+Explanation: Food Safety Officers are appointed by the State Government, through the Commissioner of Food Safety, under Sec 37. FSOs must have the qualifications prescribed in the FSS Rules (e.g. a degree in food technology, dairy technology, chemistry, biotechnology, medicine and similar subjects).
+
+6. What is penalty for selling adulterant?
+A. None
+B. Imprisonment
+C. Both (B) and (D)
+D. Fine
+Answer: C
+Explanation: Under Sec 57, a person who stores, sells or distributes an adulterant faces: (i) if the adulterant isn't injurious to health, a fine up to ₹2 lakh; (ii) if it is injurious to health, imprisonment up to 6 years and a fine up to ₹10 lakh. So the punishment can include both imprisonment and fine.
+
+7. The Food Safety and Standards Act was enacted in which year?
+A. 2009
+B. 2007
+C. 2010
+D. 2006
+Answer: D
+Explanation: The Food Safety and Standards Act was enacted in 2006 (Act No. 34 of 2006; Presidential assent 23 August 2006). FSSAI was set up in 2008, and the Act fully came into force on 5 August 2011.
+
+8. "Hazard" refers to:
+A. Taste issue
+B. Risk factor in food
+C. Packaging defect
+D. Labelling error
+Answer: B
+Explanation: Sec 3(1)(zj) defines a hazard as a biological, chemical or physical agent in food, or a condition of food, with the potential to cause an adverse health effect. So it's a risk factor in food, not just a taste, packaging or labelling problem.
+
+9. Food Authority is a:
+A. Temporary body
+B. Tribunal
+C. NGO
+D. Corporate body
+Answer: D
+Explanation: Under Sec 4(2), the Food Safety and Standards Authority of India is a body corporate with perpetual succession and a common seal, able to acquire and hold property, make contracts, and sue and be sued. So option D ('corporate body') is correct.
+
+10. "Organic food" refers to food products that have been produced in accordance with:
+A. Chemical fertilizers and pesticides
+B. Specified organic production standards
+C. Only factory-made processes
+D. Artificial colors and flavours
+Answer: B
+Explanation: Organic food means food produced according to specified organic production standards: without synthetic fertilisers, pesticides, GMOs, irradiation and similar inputs. Under the FSS (Organic Foods) Regulations 2017, organic food must comply with NPOP or PGS-India standards.
+
+11. Food business operator must ensure
+A. Food safety and hygiene
+B. Quality standards compliance
+C. Proper storage and handling
+D. All the above
+Answer: D
+Explanation: Under Sec 26, every FBO must ensure food safety and hygiene, compliance with quality standards, and proper storage and handling at every stage under their control. So all of the above.
+
+12. When is Food recall required?
+A. The product poses a health risk to consumers
+B. The product does not meet safety standards
+C. There is contamination or mislabelling
+D. All the above
+Answer: D
+Explanation: Under Sec 28 and the FSS (Food Recall Procedure) Regulations 2017, a food recall is needed when food poses a health risk, doesn't meet safety standards, or has contamination or mislabelling. So all of the above.

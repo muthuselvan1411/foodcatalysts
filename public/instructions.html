@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instructions</title><link rel="icon" href="/fc_logo.png"><link rel="stylesheet" href="/css/app.css?v=8"><meta name="robots" content="noindex"></head>
+<body data-page="instructions">
+<div class="wrap watch-wrap" id="wwrap"><a class="btn small ghost" id="backlink" href="/tests">← My mock tests</a>
+<div class="watch-grid"><div class="watch-main"><div class="card"><h1 id="title">Test</h1><div id="msg" class="msg"></div><div id="info"></div>
+<h2>General instructions</h2><ol class="small" id="gen">
+<li>The clock is set on the server. The countdown at the top right shows the time left. When it reaches zero, the test is submitted automatically.</li>
+<li>The question palette on the right shows the status of each question: <b>Not Visited</b> (white), <b>Not Answered</b> (red), <b>Answered</b> (green), <b>Marked for Review</b> (purple), and <b>Answered &amp; Marked for Review</b> (purple with a green dot). Answered &amp; marked questions are counted for evaluation.</li>
+<li><b>Save &amp; Next</b> saves your answer and moves to the next question. <b>Mark for Review &amp; Next</b> marks the question so you can come back to it. <b>Clear Response</b> removes your answer.</li>
+<li>The test runs in full-screen mode. Leaving full screen, switching tabs or opening another window is recorded. After <b id="vlimit">5</b> such events, the test is submitted automatically.</li>
+<li>Copying, printing and screenshots are disabled. Solutions are shown only inside your account after you submit.</li>
+<li>If your power or internet goes off, log in again and open the test. You'll continue from where you stopped, but the clock keeps running.</li></ol>
+<div id="extra"></div>
+<label style="display:flex;gap:8px;align-items:flex-start;font-weight:400"><input type="checkbox" id="agree" style="width:auto;margin-top:4px">
+I have read and understood the instructions. I agree not to copy, record or share the questions. I understand that my attempt is linked to my name.</label>
+<div style="margin-top:14px"><button class="btn green" id="start" disabled>I am ready to begin</button></div></div></div>
+<aside id="side" class="watch-side" hidden></aside></div></div>
+<script src="/js/common.js?v=7"></script><script src="/js/course-path.js?v=2"></script><script src="/js/instructions.js?v=3"></script>
+</body></html>
