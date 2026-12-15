@@ -404,9 +404,11 @@ Answer: C`;
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
     document.querySelectorAll('[data-tab]').forEach(x => x.classList.add('ghost')); b.classList.remove('ghost');
     P.dataset.tab = b.dataset.tab;   // lets a tab's timers stop when another tab is opened
-    msg.className = 'msg'; tabs[b.dataset.tab]().catch(err); window.scrollTo(0, 0);
+    msg.className = 'msg'; history.replaceState(null, '', '/admin#' + b.dataset.tab); tabs[b.dataset.tab]().catch(err); window.scrollTo(0, 0);
   });
   // /admin#course-5 opens that course's manager (used by "Close" in the book reader)
   const m = location.hash.match(/^#course-(\d+)$/);
-  tabs.courses(m ? Number(m[1]) : undefined).catch(err);
+  const selected = !m && location.hash.slice(1);
+  if (selected && tabs[selected]) document.querySelector(`[data-tab="${selected}"]`).click();
+  else tabs.courses(m ? Number(m[1]) : undefined).catch(err);
 })();
