@@ -1,6 +1,6 @@
 // End-to-end test of Admin → Courses on a FRESH install (empty data folder).
 //   node tests/courses.test.js            (uses a temporary data folder and port 3917)
-// Creates a course, uploads a PDF into it, gives it to a student, logs in as that student with the demo OTP,
+// Creates a course, uploads a PDF into it, gives it to a student who signs up by email,
 // opens a book page and checks the watermark, then imports the CSV and Excel question templates into the course.
 const fs = require('fs');
 const os = require('os');
@@ -12,7 +12,7 @@ const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'fc-test-'));
 const PORT = process.env.TEST_PORT || 3917;
 const BASE = `http://localhost:${PORT}`;
 const OUT = process.env.TEST_OUT || DATA;   // watermarked page image is saved here
-const env = { ...process.env, DATA_DIR: DATA, PORT: String(PORT), NODE_ENV: 'test', RAZORPAY_KEY_ID: '', SMS_PROVIDER: '' };
+const env = { ...process.env, DATA_DIR: DATA, PORT: String(PORT), NODE_ENV: 'test', RAZORPAY_KEY_ID: '', SMS_PROVIDER: '', STORAGE_PROVIDER: 'local', R2_ACCOUNT_ID: '', R2_ACCESS_KEY_ID: '', R2_SECRET_ACCESS_KEY: '', R2_MEDIA_BUCKET: '' };
 
 let pass = 0, fail = 0;
 const check = (name, cond, extra = '') => { if (cond) { pass++; console.log('  ok   ' + name); } else { fail++; console.log('  FAIL ' + name + (extra ? '  → ' + extra : '')); } };
@@ -97,23 +97,24 @@ function client() {
     await admin.post(`/api/admin/store/courses/${C}/include`, { child_id: child.id, on: false });
 
     // 4. give it to a student by phone number
-    const PHONE = '9876500011';
-    check('new number without a name asks for a name', (await admin.post(`/api/admin/store/courses/${C}/grant`, { phone: PHONE })).status === 400);
-    const g = await admin.post(`/api/admin/store/courses/${C}/grant`, { phone: PHONE, name: 'Test Student Kavya' });
-    check('grant makes a test student and gives the course', g.ok && g.created && g.user.id, JSON.stringify(g));
-    const g2 = await admin.post(`/api/admin/store/courses/${C}/grant`, { phone: PHONE });
-    check('second grant to the same number is a no-op', g2.ok && !g2.created);
+    const EMAIL = 'kavya@example.com';
+    check('grant requires a student email', (await admin.post(`/api/admin/store/courses/${C}/grant`, {})).status === 400);
+    const st = client();
+    const sent = await st.post('/api/account/email-otp/send', { email: EMAIL });
+    check('email code sent (test mode)', sent.sent, JSON.stringify(sent));
+    const v = await st.post('/api/account/email-otp/verify', { email: EMAIL, code: '123456', mode: 'signup', name: 'Test Student Kavya', password: 'KavyaPass123!' });
+    check('student signs up with email', v.user && v.user.email === EMAIL, JSON.stringify(v));
+    const g = await admin.post(`/api/admin/store/courses/${C}/grant`, { email: EMAIL });
+    check('grant gives the existing student the course', g.ok && !g.created && g.user.id === v.user.id, JSON.stringify(g));
+    const g2 = await admin.post(`/api/admin/store/courses/${C}/grant`, { email: EMAIL });
+    check('second grant to the same email is a no-op', g2.ok && !g2.created);
     m = await admin.get(`/api/admin/store/courses/${C}`);
     check('student listed once under the course', m.students.filter(s => s.id === g.user.id).length === 1);
     const pv = await admin.req('GET', `/api/admin/store/books/${B}/preview?user=${g.user.id}&page=1`);
     check('admin watermark preview renders', pv.status === 200 && pv.headers.get('content-type') === 'image/jpeg');
 
-    // 5. log in as the student (demo OTP) and open the book
-    const st = client();
-    const sent = await st.post('/api/account/otp/send', { phone: PHONE });
-    check('OTP sent (demo)', sent.sent && sent.exists, JSON.stringify(sent));
-    const v = await st.post('/api/account/otp/verify', { phone: PHONE, code: '123456' });
-    check('student logs in with demo OTP', v.user && v.user.id === g.user.id, JSON.stringify(v));
+    // 5. Open the book as the signed-in student
+    check('student is signed in after email verification', v.user && v.user.id === g.user.id, JSON.stringify(v));
     const lib = await st.get('/api/account/library');
     check('book is in the student\'s library', lib.books && lib.books.some(b => b.id === B), JSON.stringify(lib.books));
     const bk = await st.get(`/api/book/${B}`);
@@ -260,7 +261,9 @@ function client() {
     check('ffmpeg turns it into HLS (status ready, duration 8 s)', vrow.status === 'ready' && vrow.duration_s === 8, JSON.stringify(vrow));
     const vdir = path.join(DATA, 'videos', String(vu.id));
     const vfiles = fs.readdirSync(vdir);
-    check('encrypted pieces and key made; original MP4 and keyinfo removed', vfiles.includes('index.m3u8') && vfiles.includes('enc.key') && vfiles.some(f => /^seg\d+\.ts$/.test(f)) && !vfiles.includes('keyinfo') && !fs.readdirSync(path.join(DATA, 'videos')).some(f => f.endsWith('.mp4')), vfiles.join());
+    const quality = vfiles.find(f => /^q\d{2,4}$/.test(f));
+    const qfiles = quality ? fs.readdirSync(path.join(vdir, quality)) : [];
+    check('adaptive encrypted pieces and key made; original MP4 removed', vfiles.includes('index.m3u8') && quality && qfiles.includes('enc.key') && qfiles.some(f => /^seg\d+\.ts$/.test(f)) && !fs.readdirSync(path.join(DATA, 'videos')).some(f => f.endsWith('.mp4')), `${vfiles.join()}, ${qfiles.join()}`);
     m = await admin.get(`/api/admin/store/courses/${C}`);
     check('uploaded video goes to the end of the plan', m.plan[m.plan.length - 1].type === 'video' && m.plan[m.plan.length - 1].id === Number(vu.id));
     const mcv = (await st.get(`/api/me/course/${C}`)).items.find(x => x.type === 'video' && x.id === Number(vu.id));
@@ -270,10 +273,12 @@ function client() {
     const fetchHdr = { 'sec-fetch-dest': 'empty' };
     const vinfo = await st.get(`/api/video/${vu.id}`);
     check('student can open the uploaded video', vinfo.source === 'hls' && vinfo.viewer && vinfo.viewer.id === g.user.id, JSON.stringify(vinfo));
-    const pl = await (await st.req('GET', `/api/video/${vu.id}/index.m3u8`, null, fetchHdr)).text();
-    check('playlist is encrypted (AES-128) and points to the key and pieces through the site', pl.includes('METHOD=AES-128') && pl.includes(`URI="/api/video/${vu.id}/key"`) && pl.includes(`/api/video/${vu.id}/seg/seg`), pl.slice(0, 300));
+    const master = await (await st.req('GET', `/api/video/${vu.id}/index.m3u8`, null, fetchHdr)).text();
+    check('master playlist offers the adaptive rendition', master.includes(`/api/video/${vu.id}/hls/${quality}/index.m3u8`), master.slice(0, 300));
+    const pl = await (await st.req('GET', `/api/video/${vu.id}/hls/${quality}/index.m3u8`, null, fetchHdr)).text();
+    check('playlist is encrypted (AES-128) and points to the key and pieces through the site', pl.includes('METHOD=AES-128') && pl.includes(`URI="/api/video/${vu.id}/hls/${quality}/key"`) && pl.includes(`/api/video/${vu.id}/hls/${quality}/seg/seg`), pl.slice(0, 300));
     const seg = pl.split('\n').find(l => l.startsWith('/api/video/'));
-    const kr = await st.req('GET', `/api/video/${vu.id}/key`, null, fetchHdr);
+    const kr = await st.req('GET', `/api/video/${vu.id}/hls/${quality}/key`, null, fetchHdr);
     const sr = await st.req('GET', seg, null, fetchHdr);
     const kbuf = Buffer.from(await kr.arrayBuffer()), sbuf = Buffer.from(await sr.arrayBuffer());
     check('key (16 bytes) and first piece download for the student', kr.status === 200 && kbuf.length === 16 && sr.status === 200 && sbuf.length > 1000);
@@ -283,9 +288,9 @@ function client() {
     check('piece decrypts with the key into a real video stream', plain[0] === 0x47 && plain[188] === 0x47);
     check('opening the playlist as a page is blocked', (await st.req('GET', `/api/video/${vu.id}/index.m3u8`, null, { 'sec-fetch-dest': 'document' })).status === 403);
     const outsider = client();
-    await outsider.post('/api/account/otp/send', { phone: '9876500099' });
-    const ov = await outsider.post('/api/account/otp/verify', { phone: '9876500099', code: '123456', name: 'Outsider', email: 'outsider@example.com' });
-    const ok403 = (await outsider.req('GET', `/api/video/${vu.id}/key`, null, fetchHdr)).status;
+    await outsider.post('/api/account/email-otp/send', { email: 'outsider@example.com' });
+    const ov = await outsider.post('/api/account/email-otp/verify', { email: 'outsider@example.com', code: '123456', mode: 'signup', name: 'Outsider', password: 'OutsiderPass123!' });
+    const ok403 = (await outsider.req('GET', `/api/video/${vu.id}/hls/${quality}/key`, null, fetchHdr)).status;
     check('a student without the course cannot watch it', ov.user && ok403 === 403, 'login: ' + JSON.stringify(ov) + ' key status: ' + ok403);
 
     // non-admins are kept out

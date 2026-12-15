@@ -44,7 +44,7 @@ app.use((req, res, next) => {
 });
 
 app.use(cookieParser());
-app.use('/api/pay/webhook', require('./routes/pay').router);   // needs the raw body; mounted before JSON parsing
+app.use('/api/pay', require('./routes/pay').router);   // webhook needs the raw body; mount before JSON parsing
 app.use(express.json({ limit: '200kb' }));
 app.use(loadUser);
 
@@ -62,7 +62,6 @@ app.use('/api', (req, res, next) => {
 app.use('/api/account', require('./routes/account'));
 app.use('/api/book', require('./routes/book'));
 app.use('/api/exam', require('./routes/exam').router);
-app.use('/api/pay', require('./routes/pay').router);
 app.use('/api/video', require('./routes/video'));
 app.use('/api/shop', require('./routes/shop').router);
 app.use('/api/me', require('./routes/student'));

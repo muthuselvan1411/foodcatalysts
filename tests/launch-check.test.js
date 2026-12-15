@@ -49,7 +49,7 @@ async function call(method, url, body) {
     const lc = await call('GET', '/api/admin/launch-check');
     const txt = lc.findings.map(x => `${x.level} ${x.area} ${x.text}`).join('\n');
     check('launch check answers', Array.isArray(lc.findings) && lc.findings.length > 3, JSON.stringify(lc).slice(0, 300));
-    check('…flags no LIVE_SITE, no Razorpay, no SMS as must-fix', /block Server LIVE_SITE/.test(txt) && /block Payments No Razorpay/.test(txt) && /block Login No SMS/.test(txt), txt);
+    check('…flags no LIVE_SITE and no Razorpay as must-fix', /block Server LIVE_SITE/.test(txt) && /block Payments No Razorpay/.test(txt), txt);
     check('…flags placeholders on the legal pages', /block Legal pages/.test(txt));
     check('…flags the free course on sale', /block Courses "Guard Course" is on sale at ₹0/.test(txt), txt);
     await call('POST', `/api/admin/store/courses/${C}`, { ...base, price: '499' });

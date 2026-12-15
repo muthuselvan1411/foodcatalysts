@@ -15,6 +15,11 @@ function client(){const jar={};async function call(method,url,body){const h={coo
  const sign=await s.post('/api/account/email-otp/verify',{email:'emailstudent@example.com',code:'123456',mode:'signup',name:'Email Student',password:'ExamplePass123!'});
  const sentAgain=await l.post('/api/account/email-otp/send',{email:'emailstudent@example.com'});
  const login=await l.post('/api/account/email-otp/verify',{email:'emailstudent@example.com',code:'123456',mode:'login'});
+ const blockedWhileActive=login.status===403;
+ await s.post('/api/account/logout',{});
+ const afterLogout=await l.post('/api/account/email-otp/verify',{email:'emailstudent@example.com',code:'123456',mode:'login'});
+ await l.post('/api/account/logout',{});
+ await s.post('/api/account/login',{ident:'emailstudent@example.com',password:'ExamplePass123!'});
  const reset=await a.post(`/api/admin/users/${sign.value.user.id}/password`,{password:'NewStrongPass123'});
  const relog=await s.post('/api/account/login',{ident:'emailstudent@example.com',password:'NewStrongPass123'});
  const checkout=await s.post('/api/shop/checkout',{agree:true,items:['ch1-v1'],bill:{name:'Email Student',email:'emailstudent@example.com',state:'Tamil Nadu'}});
@@ -28,7 +33,7 @@ function client(){const jar={};async function call(method,url,body){const h={coo
  const form=new FormData();form.append('cover',new Blob([fs.readFileSync(path.join(root,'public/fc_logo.png'))],{type:'image/png'}),'logo.png');
  const cover=await a.post(`/api/admin/store/courses/${course.id}/cover`,form);
  const publicCover=cover.value.url?await fetch(base+cover.value.url):null;
- const results={admin:admin.status,otpSent:sent.status,needProfile:needProfile.value.needProfile,signup:sign.status,otpSentAgain:sentAgain.status,emailLogin:login.status,otpDisabled:otp.status,checkout:checkout.status,checkoutDemo:checkout.value.demo,passwordReset:reset.status,newPasswordLogin:relog.status,group:group.status,libraryHasBatch:(lib.value.testBatch||[]).some(x=>x.id===book.id),coverUpload:cover.status,coverFetch:publicCover?.status};
+ const results={admin:admin.status,otpSent:sent.status,needProfile:needProfile.value.needProfile,signup:sign.status,otpSentAgain:sentAgain.status,blockedWhileActive,emailLoginAfterLogout:afterLogout.status,otpDisabled:otp.status,checkout:checkout.status,checkoutDemo:checkout.value.demo,passwordReset:reset.status,newPasswordLogin:relog.status,group:group.status,libraryHasBatch:(lib.value.testBatch||[]).some(x=>x.id===book.id),coverUpload:cover.status,coverFetch:publicCover?.status};
  console.log(results);
- if(admin.status!==200||sent.status!==200||!needProfile.value.needProfile||sign.status!==200||sentAgain.status!==200||login.status!==200||otp.status!==410||checkout.status!==200||!checkout.value.demo||reset.status!==200||relog.status!==200||group.status!==200||!results.libraryHasBatch||cover.status!==200||results.coverFetch!==200)process.exitCode=1;
+ if(admin.status!==200||sent.status!==200||!needProfile.value.needProfile||sign.status!==200||sentAgain.status!==200||!blockedWhileActive||afterLogout.status!==200||otp.status!==410||checkout.status!==200||!checkout.value.demo||reset.status!==200||relog.status!==200||group.status!==200||!results.libraryHasBatch||cover.status!==200||results.coverFetch!==200)process.exitCode=1;
 }catch(e){console.error(e);process.exitCode=1}finally{if(server)server.kill();fs.rmSync(data,{recursive:true,force:true})}})();

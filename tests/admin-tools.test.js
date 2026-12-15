@@ -38,8 +38,8 @@ function client() {
     check('admin page has the Buyers tab and script', admHtml.includes('data-tab="buyers"') && admHtml.includes('/js/admin-buyers.js'));
 
     // a student buys "ch1-v1" (demo payment) and starts but does not pay for "pyq-book"
-    await S.post('/api/account/otp/send', { phone: '9876511111' });
-    check('student signs up', (await S.post('/api/account/otp/verify', { phone: '9876511111', code: '123456', name: 'Buyer One', email: 'buyer1@example.com' })).user);
+    await S.post('/api/account/email-otp/send', { email: 'buyer1@example.com' });
+    check('student signs up', (await S.post('/api/account/email-otp/verify', { email: 'buyer1@example.com', code: '123456', mode: 'signup', name: 'Buyer One', password: 'BuyerPass123!' })).user);
     const bill = { name: 'Buyer One', email: 'buyer1@example.com', state: 'Tamil Nadu' };
     const co = await S.post('/api/shop/checkout', { agree: true, items: ['ch1-v1'], bill });
     check('checkout ch1-v1 (demo)', co.demo && co.orderNo, JSON.stringify(co));
@@ -50,13 +50,13 @@ function client() {
     // ---------------- Buyers
     const b = await A.get('/api/admin/store/buyers');
     const row = (b.rows || []).find(r => r.order_no === co.orderNo);
-    check('Buyers lists the purchase with student, course, amount, payment ID and access', row && row.name === 'Buyer One' && row.phone === '9876511111' && row.email === 'buyer1@example.com'
+    check('Buyers lists the purchase with student, course, amount, payment ID and access', row && row.name === 'Buyer One' && row.email === 'buyer1@example.com'
       && row.paid > 0 && /pay_DEMO/.test(row.payment_id) && row.mode === 'Demo' && /^Active/.test(row.access) && row.state === 'Tamil Nadu', JSON.stringify(row));
     check('Buyers summary counts 1 student, collected = amount paid', b.summary.students === 1 && b.summary.collected === row.order_total, JSON.stringify(b.summary));
     check('failed payment is not in paid buyers', !b.rows.some(r => r.order_no === co2.orderNo));
     const un = await A.get('/api/admin/store/buyers?status=unpaid');
     check('failed payment shows under unfinished payments with the reason', un.rows.some(r => r.order_no === co2.orderNo && /Card declined/.test(r.status)), JSON.stringify(un.rows));
-    check('search by mobile finds the buyer', (await A.get('/api/admin/store/buyers?q=98765111')).rows.length === 1);
+    check('search by email finds the buyer', (await A.get('/api/admin/store/buyers?q=buyer1@example.com')).rows.length === 1);
     check('search for someone else finds nothing', (await A.get('/api/admin/store/buyers?q=nobody-here')).rows.length === 0);
     check('"Real only" leaves out demo payments', (await A.get('/api/admin/store/buyers?mode=live')).rows.length === 0);
     const tomorrow = new Date(Date.now() + 19800000 + 86400000).toISOString().slice(0, 10), today = new Date(Date.now() + 19800000).toISOString().slice(0, 10);
@@ -67,13 +67,15 @@ function client() {
     check('Excel downloads', xr.status === 200 && /spreadsheetml/.test(xr.headers.get('content-type')) && /Food_Catalysts_Buyers_.*\.xlsx/.test(xr.headers.get('content-disposition')));
     const wb = new ExcelJS.Workbook(); await wb.xlsx.load(Buffer.from(await xr.arrayBuffer()));
     const ws = wb.getWorksheet('Buyers'), head = ws.getRow(1).values.slice(1), r2 = ws.getRow(2).values.slice(1);
-    check('Excel has headings and the buyer row', head.includes('Student name') && head.includes('Payment ID') && r2.includes('Buyer One') && r2.includes('9876511111') && r2.includes(co.orderNo), JSON.stringify(r2));
+    check('Excel has headings and the buyer row', head.includes('Student name') && head.includes('Payment ID') && r2.includes('Buyer One') && r2.includes('buyer1@example.com') && r2.includes(co.orderNo), JSON.stringify(r2));
     check('Excel has a Summary sheet', wb.getWorksheet('Summary') && JSON.stringify(wb.getWorksheet('Summary').getSheetValues()).includes('Students'));
     check('students cannot see Buyers or download it', (await S.get('/api/admin/store/buyers')).status === 403 && (await S.req('GET', '/api/admin/store/buyers.xlsx')).status === 403);
 
     // admin-given access appears only when asked
     const nc = await A.post('/api/admin/store/courses', { title: 'Delete Me Course' });
-    await A.post(`/api/admin/store/courses/${nc.id}/grant`, { phone: '9876522222', name: 'Free Tester' });
+    const F = client(); await F.post('/api/account/email-otp/send', { email: 'free@example.com' });
+    await F.post('/api/account/email-otp/verify', { email: 'free@example.com', code: '123456', mode: 'signup', name: 'Free Tester', password: 'FreePass123!' });
+    await A.post(`/api/admin/store/courses/${nc.id}/grant`, { email: 'free@example.com' });
     check('admin-given course hidden by default, listed with "Also list courses given free"', !(await A.get('/api/admin/store/buyers')).rows.some(r => r.name === 'Free Tester')
       && (await A.get('/api/admin/store/buyers?admin=1')).rows.some(r => r.name === 'Free Tester' && /Given by admin/.test(r.how)));
 
@@ -125,20 +127,19 @@ function client() {
     const sid = (await S.get('/api/account/me')).user.id;
     check('block a student → logged out at once', (await A.post(`/api/admin/users/${sid}/block`, { blocked: true })).ok && (await S.get('/api/account/library')).status === 401);
     const S2 = client();
-    await S2.post('/api/account/otp/send', { phone: '9876511111' });
-    check('…and cannot log in again', !(await S2.post('/api/account/otp/verify', { phone: '9876511111', code: '123456' })).user);
+    check('…and cannot log in again', !(await S2.post('/api/account/login', { ident: 'buyer1@example.com', password: 'BuyerPass123!' })).user);
     await A.post(`/api/admin/users/${sid}/block`, { blocked: false });
-    check('unblock → can log in again', !!(await S2.post('/api/account/otp/verify', { phone: '9876511111', code: '123456' })).user);
+    check('unblock → can log in again', !!(await S2.post('/api/account/login', { ident: 'buyer1@example.com', password: 'BuyerPass123!' })).user);
     const dl = await A.post(`/api/admin/users/${sid}/delete`, {});
     check('delete a student who paid: emptied, paid order kept', dl.ok && dl.kept_orders === 1, JSON.stringify(dl));
     const gone = await A.get('/api/admin/users/' + sid);
     check('…name/e-mail/phone replaced, blocked, no access, no attempts left', gone.user.name === `Deleted user #${sid}` && !/buyer1/.test(gone.user.email) && gone.user.blocked === 1 && gone.entitlements.length === 0);
     const S3 = client();
-    await S3.post('/api/account/otp/send', { phone: '9876511111' });
-    check('…the old phone number can sign up again as a new student', !!(await S3.post('/api/account/otp/verify', { phone: '9876511111', code: '123456', name: 'New Person', email: 'new.person@example.com' })).user);
+    await S3.post('/api/account/email-otp/send', { email: 'buyer1@example.com' });
+    check('…the old email can sign up again as a new student', !!(await S3.post('/api/account/email-otp/verify', { email: 'buyer1@example.com', code: '123456', mode: 'signup', name: 'New Person', password: 'NewPass123!' })).user);
     const buyers = await A.get('/api/admin/store/buyers?status=paid');
     check('…and the payment still shows in Buyers (for accounts)', JSON.stringify(buyers).includes(`Deleted user #${sid}`));
-    const nb = (await A.get('/api/admin/users?q=new.person@example.com')).users[0];
+    const nb = (await A.get('/api/admin/users?q=buyer1@example.com')).users[0];
     const dn = await A.post(`/api/admin/users/${nb.id}/delete`, {});
     check('delete a student who never paid: removed for good', dn.ok && dn.kept_orders === 0 && (await A.get('/api/admin/users/' + nb.id)).status === 404);
     check('students cannot delete users', (await S2.post(`/api/admin/users/${adminId}/delete`, {})).status === 403 || (await S2.post(`/api/admin/users/${adminId}/delete`, {})).status === 401);

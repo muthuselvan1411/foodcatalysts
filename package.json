@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node server.js",
     "create-admin": "node scripts/create_admin.js",
-    "import-test": "node scripts/import_test.js"
+    "import-test": "node scripts/import_test.js",
+    "test": "node scripts/test_all.js"
   },
   "keywords": [],
   "author": "",

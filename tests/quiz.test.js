@@ -40,8 +40,8 @@ const pdfBlob = () => new Blob(['%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF
   try {
     const A = client(), S = client();
     check('admin logs in', (await A.post('/api/account/login', { ident: 'admin@foodcatalysts.local', password: 'Admin@12345' })).user);
-    await S.post('/api/account/otp/send', { phone: '9876533333' });
-    check('student signs up', (await S.post('/api/account/otp/verify', { phone: '9876533333', code: '123456', name: 'Quiz Student', email: 'quiz@example.com' })).user);
+    await S.post('/api/account/email-otp/send', { email: 'quiz@example.com' });
+    check('student signs up', (await S.post('/api/account/email-otp/verify', { email: 'quiz@example.com', code: '123456', mode: 'signup', name: 'Quiz Student', password: 'QuizPass123!' })).user);
 
     // three days: ended yesterday, live now (today), upcoming tomorrow
     for (const [d, date, topic] of [[101, day(-1), 'FSS Act basics'], [102, day(0), 'Food microbiology'], [103, day(1), 'Preservation']])

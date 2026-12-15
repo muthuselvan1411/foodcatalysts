@@ -100,11 +100,10 @@ const show = list => list.map(n => n.kind === 'section' ? `[${n.title}: ${show(n
     // 5. a third chapter left empty, then the student view
     const ch3 = (await admin.post(`${S}/sections`, { title: 'Food Additives' })).id;
     await admin.post(`${S}/sections/${ch3}`, { note: 'Coming in February' });
-    const PHONE = '9876500321';
-    await admin.post(`${S}/grant`, { phone: PHONE, name: 'Chapter Student' });
     const st = client();
-    await st.post('/api/account/otp/send', { phone: PHONE });
-    await st.post('/api/account/otp/verify', { phone: PHONE, code: '123456' });
+    await st.post('/api/account/email-otp/send', { email: 'chapter@example.com' });
+    await st.post('/api/account/email-otp/verify', { email: 'chapter@example.com', code: '123456', mode: 'signup', name: 'Chapter Student', password: 'ChapterPass123!' });
+    await admin.post(`${S}/grant`, { email: 'chapter@example.com' });
     const me = await st.get(`/api/me/course/${C}`);
     check('student gets the chapter tree', Array.isArray(me.tree) && me.tree.filter(n => n.section).map(n => n.section.no + ' ' + n.section.title).join('|') === '1 Food Microbiology|2 FSS Act, 2006|3 Food Additives', JSON.stringify(me.tree));
     const ch3n = me.tree.find(n => n.section && n.section.id === ch3);

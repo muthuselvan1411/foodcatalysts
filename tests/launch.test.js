@@ -107,19 +107,21 @@ async function liveSite() {
     let d = {}; try { d = await res.json(); } catch (_) {} return { status: res.status, ...d };
   };
   try {
-    check('start-up prints the live-site warnings (no Razorpay, no SMS, practice admin)', /LIVE SITE CHECKS/.test(log) && /no Razorpay/i.test(log) && /no SMS provider/i.test(log) && /practice admin/.test(log), log.slice(-600));
+    check('start-up prints live-site warnings (Razorpay and practice admin)', /LIVE SITE CHECKS/.test(log) && /Razorpay/i.test(log) && /practice admin/i.test(log), log.slice(-600));
     const home = await (await fetch(BASE + '/')).text();
     check('no "Demo mode" strip on the live site', !/demostrip/.test(home));
     check('practice admin cannot log in', (await call('POST', '/api/account/login', { ident: 'admin@foodcatalysts.local', password: 'Admin@12345' })).status === 403);
     check('OTP demo is off', (await call('GET', '/api/account/otp/info')).demo === false);
     const sent = await call('POST', '/api/account/otp/send', { phone: '9876500033' });
-    check('without an SMS provider the OTP is not "sent" (no fake success)', sent.status === 502, JSON.stringify(sent));
-    check('a made-up 6-digit OTP does not log in', (await call('POST', '/api/account/otp/verify', { phone: '9876500033', code: '123456', name: 'X', email: 'x@example.com' })).status === 400);
-    const reg = await call('POST', '/api/account/register', { name: 'Live Student', email: 'live@example.com', phone: '9876500044', password: 'a-long-password' });
-    check('a student can still register with e-mail and password', reg.user, JSON.stringify(reg));
+    check('mobile OTP is retired', sent.status === 410 && (await call('POST', '/api/account/otp/verify', { phone: '9876500033', code: '123456' })).status === 410);
+    check('direct registration requires email verification', (await call('POST', '/api/account/register', { name: 'X', email: 'x@example.com', password: 'a-long-password' })).status === 410);
+    const emailSent = await call('POST', '/api/account/email-otp/send', { email: 'live@example.com' });
+    const reg = await call('POST', '/api/account/email-otp/verify', { email: 'live@example.com', code: '123456', mode: 'signup', name: 'Live Student', password: 'a-long-password' });
+    check('a student can sign up with a verified email', emailSent.status === 200 && reg.user, JSON.stringify(reg));
     const co = await call('POST', '/api/shop/checkout', { agree: true, items: ['ch1-v1'], bill: { name: 'Live Student', email: 'live@example.com', state: 'Tamil Nadu' } });
     check('checkout without Razorpay keys is refused (no free demo payment)', co.status === 503, JSON.stringify(co));
     check('the demo payment endpoint is refused', (await call('POST', '/api/shop/demo/FC-1', {})).status === 403);
+    await call('POST', '/api/account/logout', {});
   } catch (e) { fail++; console.log('ERROR', e); console.log(log.slice(-1500)); }
   finally { srv.kill(); }
 

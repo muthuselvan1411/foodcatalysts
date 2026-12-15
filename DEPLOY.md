@@ -6,6 +6,8 @@ For the separate Cloudflare staging procedure and its current limitations, see [
 
 This guide prepares the current Node.js/SQLite app for a provider-independent VPS. It has **not** been run on a purchased server. Replace `learn.yourdomain.com` with your domain. Keep the laptop `.env` and `data/` private. See [HOSTING_PLAN.md](HOSTING_PLAN.md) for sizing and costs.
 
+Before transferring the release, run `npm test` (`npm.cmd test` in PowerShell). The suite uses temporary data folders and includes email login, purchases, signed Razorpay webhooks, refunds, access rules, PDFs, tests, and encrypted video playback. It does not send a real payment or verify the deployed domain.
+
 ## Directory layout
 
 - `/opt/food-catalysts/releases/initial/`: application code and Linux dependencies.
@@ -80,7 +82,7 @@ bash /opt/food-catalysts/current/deploy/health-check.sh
 journalctl -u foodcatalysts -n 50 --no-pager
 ```
 
-Caddy gets a certificate after DNS resolves and ports 80/443 are reachable. Check the public HTTPS site, email OTP, PDF reading and one video upload/playback. Run `node scripts/launch_check.js`; resolve blocking findings before inviting students. This guide leaves the separate payment issue outside the current deployment audit.
+Caddy gets a certificate after DNS resolves and ports 80/443 are reachable. Check the public HTTPS site, email OTP, PDF reading and one video upload/playback. Run `node scripts/launch_check.js`; resolve blocking findings before inviting students. Create the Razorpay webhook at `https://learn.yourdomain.com/api/pay/webhook` with the `payment.captured`, `order.paid`, `payment.failed`, and `refund.processed` events, then make one small live purchase and confirm its order, access, invoice, and webhook delivery.
 
 ## 5. Backups and updates
 

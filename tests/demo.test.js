@@ -68,10 +68,10 @@ const page = (c, b, n, hd) => c.req('GET', `/api/book/${b}/page/${n}${hd ? '?hd=
     check('"buyer gets in total" counts clubbed courses once per item', m.totals.books === 2 && m.totals.tests === 1 && m.totals.courses === 2, JSON.stringify(m.totals));
 
     // a student who bought NOTHING
-    const st = client(), PHONE = '9876500456';
-    await st.post('/api/account/otp/send', { phone: PHONE });
-    const v = await st.post('/api/account/otp/verify', { phone: PHONE, code: '123456', name: 'Demo Visitor', email: 'demo.visitor@example.com' });
-    check('a new visitor signs up free by OTP', v.user && v.user.id, JSON.stringify(v));
+    const st = client(), EMAIL = 'demo.visitor@example.com';
+    await st.post('/api/account/email-otp/send', { email: EMAIL });
+    const v = await st.post('/api/account/email-otp/verify', { email: EMAIL, code: '123456', mode: 'signup', name: 'Demo Visitor', password: 'DemoPass123!' });
+    check('a new visitor signs up with email', v.user && v.user.id, JSON.stringify(v));
     check('before: sample book closed to a non-buyer', (await st.get(`/api/book/${S}`)).status === 403);
     check('before: mock closed to a non-buyer', (await st.post(`/api/exam/tests/${T}/start`, {})).status === 403);
     check('demo on an item of another course is refused', (await admin.post(`/api/admin/store/courses/${MOCK}/demo`, { item_type: 'book', item_id: S, on: true })).status === 404);
@@ -113,7 +113,7 @@ const page = (c, b, n, hd) => c.req('GET', `/api/book/${b}/page/${n}${hd ? '?hd=
     check('…and clearing it removes only the single-book product', (await admin.get('/api/admin/books')).books.find(b => b.id === B).products.length === 2);
 
     // clubbing: buying the complete course opens the PDF course book and the mock
-    await admin.post(`/api/admin/store/courses/${FULL}/grant`, { phone: PHONE });
+    await admin.post(`/api/admin/store/courses/${FULL}/grant`, { email: EMAIL });
     check('complete course buyer reads the book of the clubbed PDF course', (await st.get(`/api/book/${B}`)).status === 200);
     check('…and it is in My Books now', (await st.get('/api/account/library')).books.some(b => b.id === B));
 
@@ -131,7 +131,7 @@ const page = (c, b, n, hd) => c.req('GET', `/api/book/${b}/page/${n}${hd ? '?hd=
     let L1 = lib.chapters.find(c => c.unit === 'Unit 1');
     check('student without Vol 1: Unit 1 lists the PDF locked with an Unlock link', L1 && L1.vols.some(v => v.books.some(b => b.id === NB && !b.canRead) && /\/p\/ch1-v1|ch1-v1/.test(v.url)), JSON.stringify(L1));
     check('Unit 2 shows as uploaded soon (no PDFs)', lib.chapters.find(c => c.unit === 'Unit 2').vols.every(v => !v.books.length));
-    await admin.post(`/api/admin/store/courses/${v1.id}/grant`, { phone: PHONE });
+    await admin.post(`/api/admin/store/courses/${v1.id}/grant`, { email: EMAIL });
     lib = await st.get('/api/account/library');
     L1 = lib.chapters.find(c => c.unit === 'Unit 1');
     check('student who owns Vol 1 can read it from Unit 1', L1.vols.some(v => v.books.some(b => b.id === NB && b.canRead)));
@@ -152,7 +152,7 @@ const page = (c, b, n, hd) => c.req('GET', `/api/book/${b}/page/${n}${hd ? '?hd=
     check('Explanation Vol 2 PDF shows under "Vol 2" with a buy link', e2 && e2.books.length === 1 && /Volume 2/.test(e2.books[0].title) && e2.url.startsWith('/'), JSON.stringify(e2));
     check('PYQ books are not repeated on the top shelf', lib.books.every(b => !/PYQ Explanation/.test(b.title) || b.inChapter));
     const combo = allP.find(p => p.slug === 'pyq-combo');
-    await admin.post(`/api/admin/store/courses/${combo.id}/grant`, { phone: PHONE });
+    await admin.post(`/api/admin/store/courses/${combo.id}/grant`, { email: EMAIL });
     lib = await st.get('/api/account/library');
     check('PYQ Combo owner reads the Corrigendum and all 3 explanation volumes', lib.pyq.flatMap(v => v.books).filter(b => b.canRead).length === 4, JSON.stringify(lib.pyq));
     check('PYQ notes in order: PYQ Book first, then Vol 1, 2, 3', /PYQ Book/.test(lib.pyq[0].title) && /Vol 1/.test(lib.pyq[1].title) && /Vol 3/.test(lib.pyq[3].title), lib.pyq.map(v => v.title).join(' | '));
@@ -167,14 +167,14 @@ const page = (c, b, n, hd) => c.req('GET', `/api/book/${b}/page/${n}${hd ? '?hd=
     check('chosen: chapter-wise mock, chapter 1', tC.series === 'chapter' && tC.unit_no === 1);
     const tF = await imp('Grand test 1', { series: 'full' });
     const st2 = client();
-    await st2.post('/api/account/otp/send', { phone: '9876500457' });
-    await st2.post('/api/account/otp/verify', { phone: '9876500457', code: '123456', name: 'Mock Buyer', email: 'mock.buyer@example.com' });
+    await st2.post('/api/account/email-otp/send', { email: 'mock.buyer@example.com' });
+    await st2.post('/api/account/email-otp/verify', { email: 'mock.buyer@example.com', code: '123456', mode: 'signup', name: 'Mock Buyer', password: 'MockPass123!' });
     const prods = (await admin.get('/api/admin/products')).products;
     check('mocks are sold only as the complete series (no single mock product on sale)', prods.filter(p => p.kind === 'test_series' && p.active).map(p => p.slug).join() === 'test-series',
       prods.filter(p => p.kind === 'test_series' && p.active).map(p => p.slug).join());
     let mine = await st2.get('/api/exam/tests');
     check('before buying: none of these mocks open', [tA, tC, tF].every(x => (mine.tests.find(t => t.id === x.testId) || {}).access === false));
-    await admin.post(`/api/admin/store/courses/${prods.find(p => p.slug === 'test-series').id}/grant`, { phone: '9876500457' });
+    await admin.post(`/api/admin/store/courses/${prods.find(p => p.slug === 'test-series').id}/grant`, { email: 'mock.buyer@example.com' });
     mine = await st2.get('/api/exam/tests');
     const acc = id => (mine.tests.find(t => t.id === id) || {}).access;
     check('series buyer: topic, chapter-wise and full portion mocks are all in My Mock Tests (was empty: bug)', acc(tA.testId) === true && acc(tC.testId) === true && acc(tF.testId) === true && mine.tests.find(t => t.id === tA.testId).unit_no === 1);
