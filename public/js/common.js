@@ -82,7 +82,7 @@ const FC = {
   const head = document.getElementById('sitehead');
   const burger = document.getElementById('burger');
   if (burger && head) {
-    const setMenu = open => { head.classList.toggle('open', open); burger.textContent = open ? '✕' : '☰'; burger.setAttribute('aria-expanded', String(open)); burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); };
+    const setMenu = open => { head.classList.toggle('open', open); burger.setAttribute('aria-expanded', String(open)); burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); };
     burger.onclick = () => setMenu(!head.classList.contains('open'));
     document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
     head.querySelectorAll('#mainnav a').forEach(a => a.addEventListener('click', () => setMenu(false)));
