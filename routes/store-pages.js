@@ -146,15 +146,23 @@ function countdownHtml() {
   const eb = earlyBird();
   return eb ? `<div class="cdlabel">${esc(getSetting('early_bird_text'))}</div><div class="countdown" data-ends="${eb}"><span>--<small>DAYS</small></span><span>--<small>HRS</small></span><span>--<small>MIN</small></span><span>--<small>SEC</small></span></div>` : '';
 }
+const FEATURE_ICONS = {
+  syllabus: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M12 9h6M12 13h6M12 17h4"/>',
+  colours: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/><circle cx="7.5" cy="7.5" r="1"/><circle cx="16.5" cy="16.5" r="1"/>',
+  sources: '<path d="M10 7H7a4 4 0 0 0 0 8h3m4-8h3a4 4 0 0 1 0 8h-3M8 11h8"/>',
+  papers: '<path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7"/><path d="m10 19 1.5 1.5L14 18"/>',
+  practice: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="m15 18 2 2 4-5"/>',
+  visual: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m6 16 4-5 3 3 2-2 3 4M7 8h2"/>',
+};
 const FEATURES = [
-  ['🗺️', '#efe9f7', 'Syllabus-mapped', 'Each book is divided by the official syllabus points, with a contents map and a "where in these notes" table.'],
-  ['🎨', '#fff3dc', 'Colour-coded learning', 'Green = Remember · Amber = Exam trap · Purple = Memory code · Blue = PYQ corner and links.'],
-  ['🔗', '#e6f0fb', 'Source-linked', 'Every topic carries a source tag (standard textbooks, FSSAI manuals, Acts, Rules, Regulations), so every fact can be traced.'],
-  ['📌', '#e3f6ec', 'PYQs beside the topic', 'Actual previous-year questions sit right next to the concept they test, with answer, explanation and paper reference.'],
-  ['🧩', '#fde4e2', '3-part practice bank', 'After every topic: remaining PYQs from 57 papers, textbook MCQs with checked keys, and 100+ original Food Catalysts MCQs.'],
-  ['👁️', '#f3f9e3', 'Visual, not dense', 'Arrow-pointers, comparison tables, tree diagrams and timelines. Errors in common coaching notes are flagged and corrected.'],
+  ['syllabus', '#efe9f7', 'Syllabus-mapped', 'Each book follows the official syllabus, with a contents map and a quick guide to where each topic appears.'],
+  ['colours', '#fff3dc', 'Colour-coded learning', 'Spot key facts, exam traps, memory cues and PYQs at a glance.'],
+  ['sources', '#e6f0fb', 'Source-linked', 'Trace important facts to textbooks, FSSAI manuals, Acts, Rules and Regulations.'],
+  ['papers', '#e3f6ec', 'PYQs beside the topic', 'Practice real previous-year questions next to the concept, with answers and explanations.'],
+  ['practice', '#fde4e2', '3-part practice bank', 'Review PYQs, checked textbook MCQs and original Food Catalysts questions after each topic.'],
+  ['visual', '#f3f9e3', 'Visual, not dense', 'Use comparison tables, diagrams and timelines to revise faster and understand more.'],
 ];
-const featureGrid = () => `<div class="feat">${FEATURES.map(([ic, c, h, t]) => `<div class="f lift reveal" style="--c:${c}"><div class="ic">${ic}</div><h3>${h}</h3><p>${t}</p></div>`).join('')}</div>`;
+const featureGrid = () => `<div class="feat">${FEATURES.map(([ic, c, h, t]) => `<div class="f reveal" style="--c:${c}"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${FEATURE_ICONS[ic]}</svg></div><h3>${h}</h3><p>${t}</p></div>`).join('')}</div>`;
 
 function faqList() {
   const v = getSetting('validity_text'), lr = getSetting('live_or_recorded'), fmt = getSetting('material_format');

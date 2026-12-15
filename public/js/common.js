@@ -93,7 +93,12 @@ const FC = {
 (function siteUI() {
   const head = document.getElementById('sitehead');
   const burger = document.getElementById('burger');
-  if (burger && head) burger.onclick = () => { head.classList.toggle('open'); burger.textContent = head.classList.contains('open') ? '✕' : '☰'; };
+  if (burger && head) {
+    const setMenu = open => { head.classList.toggle('open', open); burger.textContent = open ? '✕' : '☰'; burger.setAttribute('aria-expanded', String(open)); burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); };
+    burger.onclick = () => setMenu(!head.classList.contains('open'));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+    head.querySelectorAll('#mainnav a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+  }
   document.querySelectorAll('.dd > button').forEach(b => { b.onclick = e => { e.stopPropagation(); b.parentElement.classList.toggle('open'); }; });
   document.addEventListener('click', () => document.querySelectorAll('.dd.open').forEach(d => d.classList.remove('open')));
   FC.cartCount();
@@ -154,7 +159,13 @@ const FC = {
     lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
     star: '<path d="m12 2 3 6 6.5.9-4.7 4.7 1.1 6.4L12 17l-5.9 3 1.1-6.4-4.7-4.7L9 8z"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-    default: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/>'
+    person: '<circle cx="12" cy="8" r="3"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/>',
+    gift: '<rect x="4" y="9" width="16" height="12" rx="2"/><path d="M3 9h18M12 9v12M12 9C6 8 6 3 9 3c2 0 3 3 3 6zm0 0c6-1 6-6 3-6-2 0-3 3-3 6z"/>',
+    brain: '<path d="M9 5a3 3 0 0 0-5 3v1a3 3 0 0 0 0 5v1a3 3 0 0 0 5 3M15 5a3 3 0 0 1 5 3v1a3 3 0 0 1 0 5v1a3 3 0 0 1-5 3M12 4v16M8 11h4m0 3h4"/>',
+    link: '<path d="M10 7H7a4 4 0 0 0 0 8h3m4-8h3a4 4 0 0 1 0 8h-3M8 11h8"/>',
+    pin: '<path d="m9 3 6 0 1 5 3 3-6 2-1 8-1-8-6-2 3-3z"/>',
+    eye: '<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/>',
+    default: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'
   };
   function iconFor(c) {
     const n = c.codePointAt(0);
@@ -164,6 +175,12 @@ const FC = {
     if ([0x1f512,0x1f513].includes(n)) return 'lock';
     if ([0x2b50,0x1f31f].includes(n)) return 'star';
     if ([0x23f3,0x23f0].includes(n)) return 'clock';
+    if ([0x1f464,0x1f465].includes(n)) return 'person';
+    if ([0x1f381].includes(n)) return 'gift';
+    if ([0x1f9e0].includes(n)) return 'brain';
+    if ([0x1f517].includes(n)) return 'link';
+    if ([0x1f4cc].includes(n)) return 'pin';
+    if ([0x1f441].includes(n)) return 'eye';
     return 'default';
   }
   function render(root) {
