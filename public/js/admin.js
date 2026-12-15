@@ -258,12 +258,23 @@ Answer: C`;
       <details style="margin-top:8px"><summary class="small">Using VdoCipher DRM instead? Enter its video ID (no file needed)</summary>${field('VdoCipher video ID', 'vdo_id', '')}</details>
       <div style="margin-top:12px"><button class="btn">Upload</button> <button type="button" class="btn ghost" id="vcancel" hidden>Cancel upload</button> <span class="small muted" id="vprog"></span></div></form>
       <p class="small muted">After upload, the server creates encrypted 360p, 480p and 720p streams when the source supports them. Processing runs one video at a time; the source file is retained until a separate backup and retention decision.</p></div>
-      <h2>Classes</h2><div class="card" style="padding:0;overflow:auto"><table><tr><th>ID</th><th>Title</th><th>Chapter</th><th>Status</th><th>Free</th><th></th></tr>
-      ${videos.map(v => `<tr><td>${v.id}</td><td>${FC.esc(v.title)}<div class="small muted">${v.source === 'vdocipher' ? 'VdoCipher DRM' : 'Encrypted HLS'}${v.duration_s ? ' · ' + Math.round(v.duration_s / 60) + ' min' : ''}</div></td>
-        <td><select data-ch="${v.id}" style="width:auto">${chOpts(v.chapter_id)}</select></td>
-        <td>${v.status === 'ready' ? '<span class="pill free">Ready</span>' : v.status === 'processing' ? `<span class="pill">${FC.esc(v.job_state || 'Processing')} ${v.progress_pct || 0}%</span>` : `<span class="pill locked" title="${FC.esc(v.error || v.job_error || '')}">Failed</span>`}</td>
-        <td><input type="checkbox" style="width:auto" data-free="${v.id}" ${v.free ? 'checked' : ''}></td>
-        <td>${v.status === 'ready' ? `<a class="btn small ghost" href="/watch?v=${v.id}">Play</a>` : `<button class="btn small ghost" data-cancel="${v.id}">Cancel</button>`} <button class="btn small red" data-del="${v.id}">Delete</button></td></tr>`).join('')}</table></div>`;
+      <div class="video-library-head"><div><h2>Video library</h2><p class="muted small">Upload status, student access and chapter placement in one place.</p></div><span class="pill">${videos.length} videos</span></div>
+      <div class="video-admin-list">${videos.length ? videos.map(v => {
+        const processing = v.status === 'processing';
+        const progress = Math.min(100, Math.max(0, Number(v.progress_pct) || 0));
+        const status = v.status === 'ready' ? '<span class="video-status ready">Ready</span>' : processing
+          ? `<span class="video-status processing">${FC.esc(v.job_state || 'Processing')} ${progress}%</span>`
+          : '<span class="video-status failed">Needs attention</span>';
+        return `<article class="video-admin-item">
+          <div class="video-admin-top"><div><div class="video-admin-kicker">Video ${v.id}</div><h3>${FC.esc(v.title)}</h3></div>${status}</div>
+          <div class="video-admin-meta"><span>${v.source === 'vdocipher' ? 'VdoCipher DRM' : 'Encrypted video'}</span>${v.duration_s ? `<span>${Math.round(v.duration_s / 60)} min</span>` : ''}<span>${v.source === 'vdocipher' ? 'Hosted by VdoCipher' : v.storage === 'r2' ? 'Stored in private R2' : 'Stored locally'}</span></div>
+          ${processing ? `<div class="video-admin-progress"><div class="video-admin-progress-track" role="progressbar" aria-label="Processing ${FC.esc(v.title)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><span style="width:${progress}%"></span></div><p>Processing your upload. This list updates automatically.</p></div>` : ''}
+          ${v.status === 'failed' && (v.error || v.job_error) ? `<p class="video-admin-error">${FC.esc(v.error || v.job_error)}</p>` : ''}
+          <div class="video-admin-bottom"><div class="video-admin-placement"><label for="video-ch-${v.id}">Chapter</label><select id="video-ch-${v.id}" data-ch="${v.id}">${chOpts(v.chapter_id)}</select></div>
+          <label class="video-admin-free"><input type="checkbox" data-free="${v.id}" ${v.free ? 'checked' : ''}><span>Free preview</span></label>
+          <div class="video-admin-actions">${v.status === 'ready' ? `<a class="btn small" href="/watch?v=${v.id}">Play video</a>` : processing ? `<button class="btn small ghost" data-cancel="${v.id}">Cancel processing</button>` : ''}<button class="btn small ghost video-delete" data-del="${v.id}">Delete</button></div></div>
+        </article>`;
+      }).join('') : '<div class="card"><p class="muted">No videos yet. Upload your first MP4 above.</p></div>'}</div>`;
     const activeXhrs = new Set(); let cancelled = false, activeSession = null;
     const putPart = (url, blob, progress) => new Promise((resolve, reject) => {
       const x = new XMLHttpRequest(); activeXhrs.add(x); x.open('PUT', url);
@@ -335,6 +346,7 @@ Answer: C`;
       x.onerror = () => { btn.disabled = false; err('Upload failed. Check your internet connection.'); };
       x.send(fd);
     };
+    if (videos.some(v => v.status === 'processing')) setTimeout(() => { if (P.dataset.tab === 'videos') tabs.videos().catch(err); }, 5000);
     P.querySelectorAll('[data-ch]').forEach(s => s.onchange = () => FC.api('/api/admin/videos/' + s.dataset.ch, { method: 'POST', body: { chapter_id: s.value || null } }).then(() => ok('Saved.')).catch(err));
     P.querySelectorAll('[data-free]').forEach(c => c.onchange = () => FC.api('/api/admin/videos/' + c.dataset.free, { method: 'POST', body: { free: c.checked } }).then(() => ok('Saved.')).catch(err));
     P.querySelectorAll('[data-cancel]').forEach(b => b.onclick = async () => { if (confirm('Cancel processing this class?')) { await FC.api('/api/admin/videos/' + b.dataset.cancel + '/cancel', { method: 'POST', body: {} }); tabs.videos(); } });
