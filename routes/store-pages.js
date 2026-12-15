@@ -252,7 +252,7 @@ r.get('/', (req, res) => {
     <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn lime" href="${esc(cfg.TELEGRAM_URL)}" target="_blank" rel="noopener">Join Telegram</a><a class="btn ghost" href="/free-quiz">Quiz materials</a></div></div></section>
   <section class="section"><div class="head"><div><div class="kicker">Faculty</div><h2>Course handler and guest lecturers</h2><p>Learn from people who cleared the exam and work in food safety.</p></div><a class="btn ghost" href="/about">About Food Catalysts</a></div>
     ${facultyHtml()}
-    ${yt ? `<div class="yt" style="max-width:560px;margin:16px 0 0"><iframe src="${esc(yt.src)}" title="${esc(yt.title)}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>` : ''}</section>
+    ${yt ? `<div class="yt" style="max-width:560px;margin:16px 0 0"><iframe src="${esc(yt.src)}" title="${esc(yt.title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>` : ''}</section>
   <section class="section"><div class="head"><div><div class="kicker">FAQ</div><h2>Questions students ask</h2></div><a class="btn ghost" href="/faq">All questions</a></div>${faqHtml(faq)}</section>`;
   res.send(layout({ req, title: 'TN MRB FSO 2027 Coaching: Classes, Books, PYQ & Mock Tests | Food Catalysts', description: `${getSetting('home_title')} ${getSetting('home_sub')}`, path: '/', body, active: '/',
     jsonld: [orgLd(), { '@context': 'https://schema.org', '@type': 'WebSite', name: cfg.SITE_NAME, url: abs('/') }, faqLd(faq), ...(batch ? [productLd(batch[1], batch[0], '/catalyst-batch-1')] : [])], scripts: SCRIPTS }));
@@ -271,7 +271,7 @@ r.get('/catalyst-batch-1', (req, res, next) => {
   const body = `<section class="shero"><div class="blob1"></div><div class="in">
     <div><div class="crumbs" style="color:#cdbfe3"><a href="/" style="color:#cdbfe3">Home</a> › Catalyst Batch 1</div><span class="eyebrow">Complete course · TN FSO 2027</span>
       <h1>Catalyst Batch 1</h1><p class="sub">${esc(p.tagline)}. ${esc(getSetting('live_or_recorded'))}.</p>
-      ${yt ? `<div class="yt" style="max-width:520px;margin:16px 0"><iframe src="${esc(yt.src)}" title="${esc(yt.title)}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>` : ''}
+      ${yt ? `<div class="yt" style="max-width:520px;margin:16px 0"><iframe src="${esc(yt.src)}" title="${esc(yt.title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>` : ''}
       <div class="meta"><span>📅 Starts: <b>${esc(getSetting('batch_start'))}</b></span><span>⏳ Valid: <b>${esc(validTill)}</b></span><span>📱 ${esc('Website + Android app')}</span></div>
       ${p.partner ? `<div class="meta"><span>🤝 ${esc(p.partner)}</span></div>` : ''}</div>
     <div class="heropanel" id="enrol"><img class="logo" src="/fc_logo.png" alt="" width="96" height="96"><div class="ttl">What's included</div>

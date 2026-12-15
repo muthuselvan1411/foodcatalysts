@@ -175,7 +175,7 @@ r.get('/free-quiz', (req, res) => {
   ${videos.length ? `<h2>Latest explanation videos</h2><div class="grid">${videos.slice(-3).reverse().map(d => {
       const yt = d.youtube_url && ytEmbed(d.youtube_url);
       return `<div class="card"><b style="color:var(--navy)">Day ${d.day}: ${esc(d.topic)}</b>
-        ${yt ? `<div class="yt" style="margin-top:8px"><iframe src="${esc(yt.src)}" title="Day ${d.day} explanation" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>` : ''}
+        ${yt ? `<div class="yt" style="margin-top:8px"><iframe src="${esc(yt.src)}" title="Day ${d.day} explanation" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>` : ''}
         ${d.video_id && d.vstatus === 'ready' ? `<a class="btn small" style="margin-top:8px" href="/watch?v=${d.video_id}">▶ Watch on Food Catalysts${d.duration_s ? ' (' + Math.round(d.duration_s / 60) + ' min)' : ''}</a>` : ''}</div>`;
     }).join('')}</div>` : ''}
   <h2>30-day topic roadmap</h2>
@@ -211,7 +211,7 @@ r.get('/demo-classes', (req, res) => {
   const hosted = db.prepare("SELECT v.id, v.title, v.duration_s FROM videos v WHERE v.free=1 AND v.status='ready' AND v.id NOT IN (SELECT video_id FROM quiz_days WHERE video_id IS NOT NULL) ORDER BY v.ord, v.id").all();
   const body = `<div class="wrap"><h1>Free demo classes</h1><p class="muted">Watch sample classes from the Food Catalysts FSO course before you join.</p>${joinButtons()}
     <div class="grid">${demos.map(d => { const yt = ytEmbed(d.url); return `<div class="card"><b style="color:var(--navy)">${esc(d.title)}</b>${d.note ? `<div class="small muted">${esc(d.note)}</div>` : ''}
-      ${yt ? `<div class="yt" style="margin-top:8px"><iframe src="${esc(yt.src)}" title="${esc(d.title)}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>` : `<a class="btn small" href="${esc(d.url)}" target="_blank" rel="noopener">Open</a>`}</div>`; }).join('')}
+      ${yt ? `<div class="yt" style="margin-top:8px"><iframe src="${esc(yt.src)}" title="${esc(d.title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>` : `<a class="btn small" href="${esc(d.url)}" target="_blank" rel="noopener">Open</a>`}</div>`; }).join('')}
     ${hosted.map(v => `<div class="card"><b style="color:var(--navy)">${esc(v.title)}</b><div class="small muted">${v.duration_s ? (v.duration_s < 60 ? 'under 1 min' : Math.round(v.duration_s / 60) + ' min') + ' · ' : ''}free with a free account</div><a class="btn small" style="margin-top:10px" href="/watch?v=${v.id}">▶ Watch demo</a></div>`).join('')}</div>
     ${!demos.length && !hosted.length ? `<div class="card">Watch our free classes on <a href="${esc(cfg.YOUTUBE_URL)}" target="_blank" rel="noopener">YouTube</a> and try the free daily quiz on <a href="${esc(cfg.TELEGRAM_URL)}" target="_blank" rel="noopener">Telegram</a>.</div>` : ''}
     <div style="margin-top:16px"><a class="btn green" href="/catalyst-batch-1">Join the full course</a> <a class="btn ghost" href="/free-quiz">Free daily quiz</a></div></div>`;
@@ -223,7 +223,7 @@ r.get('/youtube-classes', (req, res) => {
   const series = db.prepare("SELECT * FROM links WHERE category='series' ORDER BY ord, id").all();
   const body = `<div class="wrap"><h1>YouTube classes and series</h1><p class="muted">Free classes on the Food Catalysts YouTube channel, organised as series.</p>${joinButtons()}
     <div class="grid">${series.map(d => { const yt = ytEmbed(d.url); return `<div class="card"><b style="color:var(--navy)">${esc(d.title)}</b>${d.note ? `<div class="small muted">${esc(d.note)}</div>` : ''}
-      ${yt ? `<div class="yt" style="margin-top:8px"><iframe src="${esc(yt.src)}" title="${esc(d.title)}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>` : ''}
+      ${yt ? `<div class="yt" style="margin-top:8px"><iframe src="${esc(yt.src)}" title="${esc(d.title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>` : ''}
       <a class="btn small red" style="margin-top:10px" href="${esc(d.url)}" target="_blank" rel="noopener">▶ Open on YouTube</a></div>`; }).join('') || `<div class="card">Visit our channel: <a href="${esc(cfg.YOUTUBE_URL)}" target="_blank" rel="noopener">${esc(cfg.YOUTUBE_URL)}</a></div>`}</div></div>`;
   res.send(layout({ req, title: 'YouTube Classes: FSO Exam Series by Food Catalysts', description: 'Free YouTube class series for TN FSO and FSSAI CFSO: PYQ explanations, daily MCQ explanations, FSS Act, microbiology and food preservation.',
     path: '/youtube-classes', body, breadcrumbs: [['YouTube classes', '/youtube-classes']], scripts: ['/js/static.js'] }));

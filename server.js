@@ -23,7 +23,7 @@ app.use((req, res, next) => {
   res.set({
     'X-Frame-Options': 'DENY',
     'X-Content-Type-Options': 'nosniff',
-    'Referrer-Policy': 'same-origin',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
     'Permissions-Policy': 'display-capture=(), camera=(), microphone=()',
     'Content-Security-Policy': [
       "default-src 'self'",
