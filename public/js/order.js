@@ -21,15 +21,23 @@
   if (o.status === 'paid') {
     // bought from the cart: empty those items
     try { const paid = JSON.parse(sessionStorage.getItem('fc_paid_from_cart') || '[]'); if (paid.length) { FC.setCart(FC.cart().filter(x => !paid.includes(x))); sessionStorage.removeItem('fc_paid_from_cart'); } } catch (_) {}
-    box.innerHTML = `<div class="okmark">✓</div><h1 style="margin:0">Payment successful!</h1>
-      <p style="font-size:17px;margin:8px 0">Order <b>#${FC.esc(o.orderNo)}</b></p>
-      <div class="small muted">Payment ID ${FC.esc(o.paymentId || '')}${o.mode === 'demo' ? ' · <b style="color:#b3261e">DEMO order, no real money</b>' : ''}</div>
-      <div class="card" style="text-align:left;margin:16px 0;padding:12px 16px;box-shadow:none">${o.items.map(i => `<div class="sumrow"><span>✓ ${FC.esc(i.title)}</span><span>${FC.rupees(i.paid)}</span></div>`).join('')}
-        <div class="sumrow total"><span>Paid</span><span>${FC.rupees(o.amount)}</span></div></div>
-      <p class="small muted">Your access is unlocked now. A receipt is in Orders &amp; Invoices.</p>
-      <div style="display:grid;gap:8px"><a class="btn buy big" href="/dashboard">Go to my dashboard</a><a class="btn ghost" href="/invoice/${encodeURIComponent(o.orderNo)}">Download invoice</a>
-      ${o.groupUrl ? `<a class="btn" style="background:#229ED9" href="${FC.esc(o.groupUrl)}" target="_blank" rel="noopener"><img class="telegram-icon" src="/icons/telegram.svg?v=2" alt="" width="20" height="20" loading="lazy"> Join the private Telegram group</a>` : ''}</div>
-      <div id="oto"></div>`;
+    box.classList.add('success-card');
+    box.innerHTML = `<div class="success-hero">
+      <div class="success-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="m13 25 8 8 15-17" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <span class="success-eyebrow">Payment confirmed</span>
+      <h1>You're all set.</h1>
+      <p>Your learning materials are ready in your dashboard.</p>
+    </div>
+    <div class="success-details"><div class="success-section-title">Order details</div>
+      <div class="success-meta"><span>Order number</span><strong>#${FC.esc(o.orderNo)}</strong></div>
+      ${o.paymentId ? `<div class="success-meta"><span>Payment ID</span><span class="success-payment-id">${FC.esc(o.paymentId)}</span></div>` : ''}
+      ${o.mode === 'demo' ? '<div class="success-demo">Test order. No real payment was collected.</div>' : ''}
+      <div class="success-items">${o.items.map(i => `<div class="success-item"><span>${FC.esc(i.title)}</span><strong>${FC.rupees(i.paid)}</strong></div>`).join('')}</div>
+      <div class="success-total"><span>Total paid</span><strong>${FC.rupees(o.amount)}</strong></div>
+    </div>
+    <div class="success-actions"><a class="btn buy big" href="/dashboard">Start learning</a><a class="btn ghost" href="/invoice/${encodeURIComponent(o.orderNo)}">Download invoice</a><a class="btn link" href="/orders">View my orders</a></div>
+    ${o.groupUrl ? `<a class="success-telegram" href="${FC.esc(o.groupUrl)}" target="_blank" rel="noopener"><img class="telegram-icon" src="/icons/telegram.svg?v=2" alt="" width="20" height="20">Join the private Telegram group</a>` : ''}
+    <div id="oto"></div>`;
     const x = o.oto;
     if (x) {
       const el = document.getElementById('oto');

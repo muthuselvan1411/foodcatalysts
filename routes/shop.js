@@ -97,7 +97,7 @@ r.post('/checkout', requireUser, async (req, res) => {
     const ro = await razorpay('/orders', { amount: q.total, currency: 'INR', receipt: o.order_no, notes: { order_no: o.order_no, user_id: String(req.user.id), products: q.lines.map(l => l.slug).join(',').slice(0, 250) } });
     db.prepare('UPDATE orders SET rp_order_id=? WHERE id=?').run(ro.id, o.id);
     res.json({ orderNo: o.order_no, key: cfg.RAZORPAY_KEY_ID, rpOrderId: ro.id, amount: q.total, name: cfg.SITE_NAME, description: q.lines.map(l => l.title).join(' + ').slice(0, 250),
-      image: cfg.BASE_URL.replace(/\/$/, '') + '/fc_logo.png', prefill: { name, email, ...(contact ? { contact } : {}) } });
+      image: require('../lib/checkout-logo').checkoutLogo(cfg.BASE_URL), prefill: { name, email, ...(contact ? { contact } : {}) } });
   } catch (e) {
     store.failOrder(o.id, e.message);
     const network = e.message === 'fetch failed' || e.name === 'TimeoutError';
