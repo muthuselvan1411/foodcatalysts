@@ -382,9 +382,9 @@ r.post('/coupons', (req, res) => {
 r.get('/orders', (req, res) => {
   const { status = '', q = '', mode = '' } = req.query;
   const like = `%${String(q).trim()}%`;
-  const rows = db.prepare(`SELECT o.*, u.name, u.phone FROM orders o JOIN users u ON u.id=o.user_id WHERE o.order_no IS NOT NULL
-      AND (?='' OR o.status=?) AND (?='' OR o.mode=?) AND (?='%%' OR o.order_no LIKE ? OR u.phone LIKE ? OR u.name LIKE ? OR o.rp_payment_id LIKE ?) ORDER BY o.id DESC LIMIT 300`)
-    .all(status, status, mode, mode, like, like, like, like, like);
+  const rows = db.prepare(`SELECT o.*, u.name, u.email, u.phone FROM orders o JOIN users u ON u.id=o.user_id WHERE o.order_no IS NOT NULL
+      AND (?='' OR o.status=?) AND (?='' OR o.mode=?) AND (?='%%' OR o.order_no LIKE ? OR u.email LIKE ? OR u.phone LIKE ? OR u.name LIKE ? OR o.rp_payment_id LIKE ?) ORDER BY o.id DESC LIMIT 300`)
+    .all(status, status, mode, mode, like, like, like, like, like, like);
   for (const o of rows) o.items = db.prepare('SELECT title,kind,paid_paise FROM order_items WHERE order_id=?').all(o.id);
   res.json({ orders: rows });
 });

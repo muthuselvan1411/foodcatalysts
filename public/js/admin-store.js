@@ -92,18 +92,23 @@ window.FCAdminStore = function ({ tabs, P, ok, err }) {
   };
 
   // ---------------- orders and refunds
-  tabs.orders = async (q = '', status = '', mode = '') => {
+  tabs.orders = async (q = '', status = 'paid', mode = '') => {
     const { orders } = await api(`/orders?q=${encodeURIComponent(q)}&status=${status}&mode=${mode}`);
-    P.innerHTML = `<div class="filters"><input id="oq" placeholder="Order no., phone, name or payment ID" value="${e(q)}"><select id="os"><option value="">All statuses</option>${['paid', 'created', 'failed'].map(s => `<option ${s === status ? 'selected' : ''}>${s}</option>`).join('')}</select>
-      <select id="om"><option value="">Live + demo</option><option value="live" ${mode === 'live' ? 'selected' : ''}>Live only</option><option value="demo" ${mode === 'demo' ? 'selected' : ''}>Demo only</option></select><button class="btn" id="ogo" style="flex:none">Search</button></div>
-      <div class="card" style="padding:0;overflow:auto"><table><tr><th>Order</th><th>Student</th><th>Items</th><th>Amount</th><th>Status</th><th></th></tr>
-      ${orders.map(o => `<tr><td><b>${e(o.order_no)}</b><div class="small muted">${FC.date(o.created_at)}${o.mode === 'demo' ? ' · DEMO' : ''}</div><div class="small muted">${e(o.rp_payment_id || '')}</div></td><td>${e(o.name)}<div class="small muted">${e(o.phone)}</div></td>
-        <td class="small">${o.items.map(i => e(i.title) + (i.kind !== 'item' ? ` (${i.kind})` : '')).join('<br>')}${o.coupon ? `<br><span class="muted">Coupon ${e(o.coupon)}</span>` : ''}</td><td>${R(o.amount_paise)}</td>
-        <td>${o.refund_status ? `<span class="pill red">${e(o.refund_status)}</span><div class="small muted">${R(o.refund_paise || 0)} refunded</div>` : `<span class="pill ${o.status === 'paid' ? 'free' : 'locked'}">${o.status}</span>`}${o.fail_reason ? `<div class="small muted">${e(o.fail_reason)}</div>` : ''}</td>
-        <td>${o.status === 'paid' ? `<a class="btn small ghost" target="_blank" href="/invoice/${encodeURIComponent(o.order_no)}">Invoice</a>${o.amount_paise > (o.refund_paise || 0) ? ` <button class="btn small red" data-rf="${o.id}" data-amt="${rs(o.amount_paise - (o.refund_paise || 0))}">Refund</button>` : ''}` : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">No orders.</td></tr>'}</table></div>
-      <p class="small muted">Live refunds go through Razorpay. A partial refund keeps access active; a full refund removes access from this order.</p>`;
+    const count = s => orders.filter(o => o.status === s).length;
+    P.innerHTML = `<div class="admin-order-toolbar"><input id="oq" type="search" aria-label="Search orders" placeholder="Search order, student, email or payment ID" value="${e(q)}"><select id="os" aria-label="Payment status"><option value="">All statuses</option>${['paid', 'created', 'failed'].map(s => `<option value="${s}" ${s === status ? 'selected' : ''}>${s === 'paid' ? 'Paid' : s === 'created' ? 'Awaiting payment' : 'Failed'}</option>`).join('')}</select>
+      <select id="om" aria-label="Payment mode"><option value="">All payments</option><option value="live" ${mode === 'live' ? 'selected' : ''}>Live only</option><option value="demo" ${mode === 'demo' ? 'selected' : ''}>Demo only</option></select><button class="btn" id="ogo">Search</button></div>
+      <div class="admin-order-summary"><span>${orders.length} order${orders.length === 1 ? '' : 's'} shown</span>${status === '' ? `<span>${count('paid')} paid</span><span>${count('created')} awaiting payment</span><span>${count('failed')} failed</span>` : ''}<span>Latest 300 matching orders</span></div>
+      <div class="admin-order-list"><div class="admin-order-row head"><span>Order</span><span>Student</span><span>Items purchased</span><span>Amount</span><span>Status</span><span>Actions</span></div>
+      ${orders.map(o => `<article class="admin-order-row"><div><strong>${e(o.order_no)}</strong><div class="admin-order-meta muted">${FC.date(o.created_at)}${o.mode === 'demo' ? ' · Demo' : ''}</div><div class="admin-order-meta muted">${e(o.rp_payment_id || '')}</div></div>
+        <div class="admin-order-customer"><strong>${e(o.name)}</strong><div class="admin-order-meta muted">${e(o.email || '')}</div></div>
+        <div class="admin-order-items">${o.items.map(i => `<strong>${e(i.title)}</strong>${i.kind !== 'item' ? `<div class="admin-order-meta muted">${e(i.kind)}</div>` : ''}`).join('')}${o.coupon ? `<div class="admin-order-meta muted">Coupon ${e(o.coupon)}</div>` : ''}</div>
+        <div><strong>${R(o.amount_paise)}</strong></div>
+        <div class="admin-order-status">${o.refund_status ? `<span class="pill red">${e(o.refund_status)}</span><div class="admin-order-meta muted">${R(o.refund_paise || 0)} refunded</div>` : `<span class="pill ${o.status === 'paid' ? 'free' : 'locked'}">${o.status === 'created' ? 'Awaiting' : e(o.status)}</span>`}${o.fail_reason ? `<div class="admin-order-meta muted">${e(o.fail_reason)}</div>` : ''}</div>
+        <div class="admin-order-action">${o.status === 'paid' ? `<a class="btn small ghost" target="_blank" rel="noopener" href="/invoice/${encodeURIComponent(o.order_no)}">Invoice</a>${o.amount_paise > (o.refund_paise || 0) ? `<button class="btn small ghost" data-rf="${o.id}" data-amt="${rs(o.amount_paise - (o.refund_paise || 0))}">Refund</button>` : ''}` : ''}</div></article>`).join('') || '<div class="admin-order-empty">No orders match these filters.</div>'}</div>
+      <p class="small muted">Partial refunds keep access active. Full refunds remove access from that order.</p>`;
     const go = () => tabs.orders(P.querySelector('#oq').value, P.querySelector('#os').value, P.querySelector('#om').value);
     P.querySelector('#ogo').onclick = go;
+    P.querySelector('#oq').onkeydown = event => { if (event.key === 'Enter') go(); };
     P.querySelectorAll('[data-rf]').forEach(b => { b.onclick = async () => {
       const amt = prompt('Refund amount in ₹ (remaining balance shown). A full refund removes access for this order.', b.dataset.amt);
       if (amt === null) return;

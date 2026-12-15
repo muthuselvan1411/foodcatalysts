@@ -35,7 +35,7 @@ function client() {
     const A = client(), S = client();
     check('admin logs in', (await A.post('/api/account/login', { ident: 'admin@foodcatalysts.local', password: 'Admin@12345' })).user);
     const admHtml = await (await A.req('GET', '/admin')).text();
-    check('admin page has the Buyers tab and script', admHtml.includes('data-tab="buyers"') && admHtml.includes('/js/admin-buyers.js'));
+    check('admin page has grouped navigation and Buyers', admHtml.includes('class="admin-shell"') && admHtml.includes('id="admin-menu-toggle"') && admHtml.includes('data-tab="buyers"') && admHtml.includes('/js/admin-buyers.js'));
 
     // a student buys "ch1-v1" (demo payment) and starts but does not pay for "pyq-book"
     await S.post('/api/account/email-otp/send', { email: 'buyer1@example.com' });
@@ -44,6 +44,8 @@ function client() {
     const co = await S.post('/api/shop/checkout', { agree: true, items: ['ch1-v1'], bill });
     check('checkout ch1-v1 (demo)', co.demo && co.orderNo, JSON.stringify(co));
     check('demo payment succeeds', (await S.post('/api/shop/demo/' + co.orderNo, { result: 'success' })).ok);
+    const paidOrder = (await A.get('/api/admin/store/orders?status=paid')).orders.find(o => o.order_no === co.orderNo);
+    check('Orders records buyer email and the purchased item', paidOrder && paidOrder.email === 'buyer1@example.com' && paidOrder.items.some(i => /Chapter 1/.test(i.title)), JSON.stringify(paidOrder));
     const co2 = await S.post('/api/shop/checkout', { agree: true, items: ['pyq-book'], bill });
     await S.post('/api/shop/demo/' + co2.orderNo, { result: 'failure', reason: 'Card declined (demo)' });
 

@@ -1,7 +1,7 @@
 (async () => {
   await FC.requireLogin();
   const me = await FC.topbar('/admin');
-  if (me.user.role !== 'admin') { document.querySelector('.wrap').innerHTML = '<div class="msg err" style="display:block">Admins only.</div>'; return; }
+  if (me.user.role !== 'admin') { document.querySelector('.admin-shell').innerHTML = '<main class="admin-main"><div class="msg err" style="display:block">Admins only.</div></main>'; return; }
   const P = document.getElementById('panel'), msg = document.getElementById('msg');
   const ok = t => FC.show(msg, t, 'ok'), err = e => FC.show(msg, e.message || e);
   const tabs = {};
@@ -23,15 +23,15 @@
     const done = steps.filter(x => x[0]).length;
     P.innerHTML = `<div class="grid">${[['Students', o.users], ['Paid students', o.paid], ['Revenue', '₹' + o.revenue.toLocaleString('en-IN')], ['Test attempts', o.attempts], ['Security alerts (24 h)', o.alerts24h]]
       .map(([k, v]) => `<div class="card stat"><b>${v}</b><span class="muted small">${k}</span></div>`).join('')}</div>
-      <h2>Getting started (${done} of ${steps.length} done)</h2><div class="card" style="padding:0">${steps.map(([ok_, t, d, tab], i) => `<div class="test-row">
-        <div style="font-size:22px;width:30px">${ok_ ? '✅' : '⬜'}</div><div class="meta"><b>${i + 1}. ${t}</b><div class="small muted">${d}</div></div>
-        ${tab ? `<button class="btn small ${ok_ ? 'ghost' : ''}" data-go="${tab}">${ok_ ? 'Open' : 'Do it'}</button>` : ''}</div>`).join('')}</div>`;
+      <details class="card admin-overview-details"><summary>Setup progress <span class="muted small">${done} of ${steps.length} complete</span></summary><div>${steps.map(([ok_, t, d, tab], i) => `<div class="test-row">
+        <div style="width:64px"><span class="pill ${ok_ ? 'free' : 'locked'}">${ok_ ? 'Done' : 'To do'}</span></div><div class="meta"><b>${i + 1}. ${t}</b><div class="small muted">${d}</div></div>
+        ${tab ? `<button class="btn small ${ok_ ? 'ghost' : ''}" data-go="${tab}">${ok_ ? 'Open' : 'Do it'}</button>` : ''}</div>`).join('')}</div></details>`;
     P.querySelectorAll('[data-go]').forEach(b => b.onclick = () => document.querySelector(`[data-tab="${b.dataset.go}"]`).click());
     try {
       const sys = await FC.api('/api/admin/system');
       const gb = n => (n / 1e9).toFixed(1) + ' GB';
       const usage = document.createElement('section');
-      usage.innerHTML = `<h2>Server usage</h2><div class="grid">${[
+      usage.innerHTML = `<details class="card admin-overview-details"><summary>Server usage</summary><div class="grid" style="margin-top:14px">${[
         ['Disk free', gb(sys.diskFreeBytes) + ' of ' + gb(sys.diskTotalBytes)],
         ['Video storage', gb(sys.videoStorageBytes)],
         ['Video sent this month', gb(sys.videoTrafficThisMonthBytes)],
@@ -39,23 +39,23 @@
         ['App memory', Math.round(sys.memoryBytes / 1e6) + ' MB'],
         ['Server RAM free', gb(sys.systemFreeBytes)],
       ].map(([label, value]) => `<div class="card stat"><b>${FC.esc(value)}</b><span class="muted small">${label}</span></div>`).join('')}</div>
-      <p class="small muted">Video traffic is an estimate from protected video segments served by this app. Check your VPS dashboard for actual total bandwidth.</p>`;
+      <p class="small muted">Video traffic is an estimate from protected video segments served by this app. Check your VPS dashboard for actual total bandwidth.</p></details>`;
       P.appendChild(usage);
     } catch (_) { /* System details are optional in the local admin overview. */ }
     // launch check: what must be fixed before real students pay
     const lc = await FC.api('/api/admin/launch-check');
     const must = lc.findings.filter(x => x.level === 'block'), warn = lc.findings.filter(x => x.level === 'warn');
-    const row = x => `<div class="test-row"><div style="font-size:20px;width:30px">${x.level === 'block' ? '⛔' : '⚠️'}</div>
+    const row = x => `<div class="test-row"><div style="width:76px"><span class="pill ${x.level === 'block' ? 'red' : 'locked'}">${x.level === 'block' ? 'Required' : 'Review'}</span></div>
       <div class="meta"><b>${FC.esc(x.area)}: ${FC.esc(x.text)}</b>${x.fix ? `<div class="small muted">${FC.esc(x.fix)}</div>` : ''}</div>
       ${x.tab && document.querySelector(`[data-tab="${x.tab}"]`) ? `<button class="btn small" data-go="${x.tab}">Fix</button>` : ''}</div>`;
     const box = document.createElement('div');
     box.innerHTML = `<h2 id="launch">Launch check ${must.length ? `<span class="pill locked">${must.length} must fix</span>` : '<span class="pill free">Ready to launch</span>'} ${warn.length ? `<span class="pill">${warn.length} to check</span>` : ''}</h2>
       <div class="small muted" style="margin:-6px 0 8px">Checked now, from the real settings and data. ${lc.live ? 'This is the live site.' : 'This copy is not the live site yet (LIVE_SITE is off), so the server items always show here; check again on the server.'}</div>
-      <div class="card" style="padding:0">${[...must, ...warn].map(row).join('') || '<div class="test-row"><div style="font-size:20px;width:30px">✅</div><div class="meta"><b>Everything checked is fine.</b></div></div>'}</div>
+      <details class="card" style="padding:0"><summary style="padding:15px 18px;cursor:pointer;font-weight:700">Review launch checks</summary>${[...must, ...warn].map(row).join('') || '<div class="test-row"><div class="meta"><b>Everything checked is fine.</b></div></div>'}</details>
       <div class="card" style="margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>Database backups</b>
         <div class="small muted">Saved every day in data/backups (last 14 kept). ${lc.backups.length ? `Latest: ${FC.esc(lc.backups[0].file)} (${FC.date(lc.backups[0].at)})` : 'None yet.'}</div></div>
-        <button class="btn small" id="bkup">💾 Back up now</button></div>`;
-    P.prepend(box);
+        <button class="btn small" id="bkup">Back up now</button></div>`;
+    P.querySelector('.grid').after(box);
     box.querySelectorAll('[data-go]').forEach(b => b.onclick = () => document.querySelector(`[data-tab="${b.dataset.go}"]`).click());
     box.querySelector('#bkup').onclick = async () => { try { const r = await FC.api('/api/admin/backup', { method: 'POST' }); ok(r.message); tabs.ov(); } catch (x) { err(x); } };
   };
@@ -413,8 +413,18 @@ Answer: C`;
   if (window.FCAdminCourses) window.FCAdminCourses({ tabs, P, ok, err });
   if (window.FCAdminBuyers) window.FCAdminBuyers({ tabs, P, ok, err });
   if (window.FCAdminQuiz) window.FCAdminQuiz({ tabs, P, ok, err });
+  const menuButton = document.getElementById('admin-menu-toggle'), backdrop = document.getElementById('admin-backdrop');
+  const setMenu = open => { document.body.classList.toggle('admin-menu-open', open); backdrop.hidden = !open; menuButton.setAttribute('aria-expanded', String(open)); };
+  menuButton.onclick = () => setMenu(!document.body.classList.contains('admin-menu-open'));
+  backdrop.onclick = () => setMenu(false);
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') setMenu(false); });
+  const subtitles = { ov: 'Site activity and launch readiness.', orders: 'Track payments, invoices and refunds.', buyers: 'See who bought each course and their access.', reports: 'Sales and course performance.', courses: 'Manage products and their learning paths.', videos: 'Upload and organise video classes.', books: 'Upload and assign PDF material.', tests: 'Create and manage mock tests.' };
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
-    document.querySelectorAll('[data-tab]').forEach(x => x.classList.add('ghost')); b.classList.remove('ghost');
+    document.querySelectorAll('[data-tab]').forEach(x => { x.classList.remove('active'); x.removeAttribute('aria-current'); });
+    b.classList.add('active'); b.setAttribute('aria-current', 'page');
+    document.getElementById('admin-section-title').textContent = b.textContent.trim();
+    document.getElementById('admin-section-subtitle').textContent = subtitles[b.dataset.tab] || 'Manage this section of the website.';
+    setMenu(false);
     P.dataset.tab = b.dataset.tab;   // lets a tab's timers stop when another tab is opened
     msg.className = 'msg'; history.replaceState(null, '', '/admin#' + b.dataset.tab); tabs[b.dataset.tab]().catch(err); window.scrollTo(0, 0);
   });
@@ -422,5 +432,6 @@ Answer: C`;
   const m = location.hash.match(/^#course-(\d+)$/);
   const selected = !m && location.hash.slice(1);
   if (selected && tabs[selected]) document.querySelector(`[data-tab="${selected}"]`).click();
-  else tabs.courses(m ? Number(m[1]) : undefined).catch(err);
+  else if (m) { document.querySelector('[data-tab="courses"]').classList.add('active'); document.getElementById('admin-section-title').textContent = 'Courses'; tabs.courses(Number(m[1])).catch(err); }
+  else document.querySelector('[data-tab="ov"]').click();
 })();
