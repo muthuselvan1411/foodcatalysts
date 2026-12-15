@@ -1,6 +1,6 @@
 // Public shell only. Authenticated APIs, pages, payments, PDFs, videos and keys never enter Cache Storage.
-const VERSION = 'fc-shell-v4';
-const SHELL = ['/offline.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/telegram.svg?v=2', '/css/app.css?v=8', '/js/common.js?v=7'];
+const VERSION = 'fc-shell-v5';
+const SHELL = ['/offline.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/telegram.svg?v=2', '/css/app.css?v=11', '/js/common.js?v=7'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(SHELL)));
 });

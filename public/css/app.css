@@ -590,7 +590,18 @@ body[data-page=viewer] .sitehead .brand img{width:34px;height:34px}
 .install-head{color:#2b1745;background:#c6f46b;border-radius:10px;padding:8px 10px;text-decoration:none;font:700 13px system-ui;white-space:nowrap}
 .nav-install{display:none}
 @media(max-width:1100px){.install-head{display:none}}
-@media(max-width:980px){.nav-install{display:block!important;color:#fff;text-decoration:none;padding:12px;font:600 16px system-ui}}
+@media(max-width:980px){
+  .install-head{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:7px 10px;flex:none}
+  .nav-install{display:none!important}
+}
+@media(max-width:600px){
+  .sitehead .in{padding:8px 10px;gap:6px}
+  .sitehead .brand span{display:none}
+  .headact{gap:2px}
+  .headact .login{padding:8px 9px}
+  .cartbtn{padding:5px}
+  .burger{padding:4px}
+}
 
 /* Online lecture player */
 .fc-player{background:#100b19;touch-action:manipulation}

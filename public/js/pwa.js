@@ -39,6 +39,8 @@
   }).catch(() => {});
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault(); promptEvent = e;
+    const headerInstall = document.querySelector('.install-head');
+    if (headerInstall && getComputedStyle(headerInstall).display !== 'none') return;
     if (installed() || location.pathname === '/install' || sessionStorage.getItem('fc-install-dismissed')) return;
     const button = document.createElement('button'); button.className = 'pwa-install'; button.textContent = 'Install app';
     button.onclick = async () => { if (!promptEvent) return; const p = promptEvent; promptEvent = null; button.remove(); await p.prompt(); sessionStorage.setItem('fc-install-dismissed', '1'); };
