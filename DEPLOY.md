@@ -62,7 +62,7 @@ chown root:foodcatalysts /etc/food-catalysts/production.env
 chmod 640 /etc/food-catalysts/production.env
 ```
 
-The admin setup script currently needs a unique phone field in the database, even though students sign in by **email OTP only**. Create the admin interactively on the server with the existing command documented in `scripts/create_admin.js`; avoid leaving the password in shell history.
+The admin setup script currently needs a unique phone field in the database, even though students sign up by verified email and use email/password or email OTP to log in. Create the admin interactively on the server with the existing command documented in `scripts/create_admin.js`; avoid leaving the password in shell history.
 
 ## 4. Start the app and HTTPS
 

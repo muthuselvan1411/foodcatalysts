@@ -59,7 +59,7 @@ r.post('/email-otp/send', slowDown, async (req, res) => {
   const code = process.env.NODE_ENV === 'test' ? '123456' : String(crypto.randomInt(0, 1000000)).padStart(6, '0');
   if (process.env.NODE_ENV !== 'test') {
     try {
-      const subject = 'Food Catalysts | Your sign-in code';
+      const subject = 'Food Catalysts | Your email verification code';
       const logoUrl = /^https:\/\//.test(cfg.BASE_URL) ? cfg.BASE_URL.replace(/\/$/, '') + '/fc_logo.png' : '';
       const emailContent = require('../lib/otp-email').otpEmail(code, cfg.GMAIL_ADDRESS ? undefined : logoUrl);
       if (cfg.GMAIL_ADDRESS && cfg.GMAIL_APP_PASSWORD) {
@@ -82,6 +82,8 @@ r.post('/email-otp/send', slowDown, async (req, res) => {
 });
 r.post('/email-otp/verify', slowDown, async (req, res) => {
   const email = emailOf((req.body || {}).email), code = String((req.body || {}).code || '').trim();
+  const mode = String((req.body || {}).mode || 'login');
+  if (!['login', 'signup'].includes(mode)) return res.status(400).json({ error: 'Choose log in or sign up.' });
   if (!/^\S+@\S+\.\S+$/.test(email) || !/^\d{6}$/.test(code)) return res.status(400).json({ error: 'Enter the 6-digit code.' });
   const row = db.prepare('SELECT * FROM email_otp_codes WHERE email=?').get(email);
   if (!row || row.expires_at < now()) return res.status(400).json({ error: 'The code expired. Request a new one.' });
@@ -90,11 +92,15 @@ r.post('/email-otp/verify', slowDown, async (req, res) => {
   if (!match) { db.prepare('UPDATE email_otp_codes SET tries=tries+1 WHERE email=?').run(email); return res.status(400).json({ error: 'Wrong code. Please try again.' }); }
   let user = db.prepare('SELECT * FROM users WHERE email=?').get(email);
   if (user && user.role === 'admin') return res.status(403).json({ error: 'Admin accounts use email and password.' });
-  if (!user) {
+  if (mode === 'login' && !user) return res.status(404).json({ error: 'No account uses this email. Create an account first.' });
+  if (mode === 'signup' && user) return res.status(409).json({ error: 'This email already has an account. Please log in.' });
+  if (mode === 'signup') {
     const name = String((req.body || {}).name || '').trim().slice(0, 80);
-    if (!name) return res.json({ needProfile: true });
+    const password = String((req.body || {}).password || '');
+    if (!name || !password) return res.json({ needProfile: true });
+    if (password.length < 8 || password.length > 128) return res.status(400).json({ error: 'Use a password between 8 and 128 characters.' });
     const phone = 'email-' + crypto.randomBytes(12).toString('hex');
-    const hash = await bcrypt.hash(crypto.randomBytes(24).toString('hex'), 11);
+    const hash = await bcrypt.hash(password, 11);
     const id = Number(db.prepare('INSERT INTO users(name,email,phone,pass_hash,created_at) VALUES (?,?,?,?,?)').run(name, email, phone, hash, now()).lastInsertRowid);
     user = db.prepare('SELECT * FROM users WHERE id=?').get(id);
     logEvent(id, 'signup_email', email, clientIp(req));

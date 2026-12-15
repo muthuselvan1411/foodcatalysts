@@ -1,5 +1,16 @@
 (() => {
-  if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
+  if (!window.isSecureContext || !('serviceWorker' in navigator)) {
+    const explain = () => {
+      const status = document.getElementById('install-status');
+      const button = document.getElementById('install-app-button');
+      if (status) status.textContent = !window.isSecureContext
+        ? 'App installation needs HTTPS. This local Wi-Fi address uses HTTP, so you can browse the site here but install it after the HTTPS site is live.'
+        : 'This browser does not support installing the Food Catalysts PWA. Try Chrome or Safari.';
+      if (button) { button.disabled = true; button.setAttribute('aria-disabled', 'true'); }
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', explain, { once: true }); else explain();
+    return;
+  }
   const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   let promptEvent;
   const updateInstall = () => {

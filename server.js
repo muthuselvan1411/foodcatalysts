@@ -74,7 +74,7 @@ app.use(require('./routes/public'));
 
 // clean page URLs. App pages get the same header and footer as the rest of the site.
 const STUDENT_ACTIVE = { 'my-course': '/my-courses', library: '/library', viewer: '/library', classes: '/classes', watch: '/classes', tests: '/tests', instructions: '/tests', result: '/tests', review: '/tests' };
-const pages = ['classes', 'watch', 'login', 'dashboard', 'library', 'viewer', 'tests', 'instructions', 'exam', 'result', 'review', 'admin', 'install',
+const pages = ['classes', 'watch', 'login', 'signup', 'dashboard', 'library', 'viewer', 'tests', 'instructions', 'exam', 'result', 'review', 'admin', 'install',
   'cart', 'checkout', 'orders', 'profile', 'performance', 'my-course', 'my-courses'];
 // opened as part of a course (course path): the menu highlights My Courses, not My Mock Tests / My Classes / My Books
 function fromCourse(p, req) {
@@ -92,7 +92,7 @@ function sendPage(p, req, res) {
   if (!tpl[p] || process.env.NODE_ENV !== 'production') tpl[p] = fs.readFileSync(path.join(__dirname, 'public', p + '.html'), 'utf8');
   let html = tpl[p];
   html = html.replace('</head>', '<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#2b1745"><link rel="apple-touch-icon" href="/icons/icon-192.png"></head>')
-    .replace('</body>', '<script src="/js/pwa.js?v=3"></script></body>');
+    .replace('</body>', '<script src="/js/pwa.js?v=5"></script></body>');
   if (p !== 'exam') {
     const active = fromCourse(p, req) ? '/my-courses' : STUDENT_ACTIVE[p] || '/' + p;
     const bar = ['cart', 'checkout'].includes(p) ? '' : chrome.floating(req.user, { mobilebar: false });
@@ -105,7 +105,7 @@ for (const p of pages) app.get('/' + p, (req, res) => sendPage(p, req, res));
 app.get('/order/success', (req, res) => sendPage('order-success', req, res));
 app.get('/order/failed', (req, res) => sendPage('order-failed', req, res));
 app.get('/buy', (req, res) => res.redirect('/catalyst-batch-1'));
-app.get(['/register', '/signup'], (req, res) => res.redirect('/login?signup=1' + (req.query.next ? '&next=' + encodeURIComponent(req.query.next) : '')));
+app.get('/register', (req, res) => res.redirect('/signup' + (req.query.next ? '?next=' + encodeURIComponent(req.query.next) : '')));
 app.get('/logout', (req, res) => res.redirect('/profile'));
 for (const p of pages.concat(['order-success', 'order-failed'])) app.get('/' + p + '.html', (req, res) => res.redirect(301, '/' + p.replace('order-', 'order/')));
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1h' }));

@@ -1,4 +1,4 @@
-> Current student login: email OTP. Admins use email and password. Mobile OTP is disabled. For hosting, see [HOSTING_PLAN.md](HOSTING_PLAN.md).
+> Students sign up by verifying their email and creating a password. Login uses email and password, with email OTP available if the password is forgotten. Admins use email and password. Mobile OTP is disabled. For hosting, see [HOSTING_PLAN.md](HOSTING_PLAN.md).
 
 # Food Catalysts Learning Platform
 

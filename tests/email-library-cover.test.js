@@ -11,10 +11,10 @@ function client(){const jar={};async function call(method,url,body){const h={coo
  const a=client(),s=client(),l=client();
  const admin=await a.post('/api/account/login',{ident:'admin@foodcatalysts.local',password:'Admin@12345'});
  const sent=await s.post('/api/account/email-otp/send',{email:'emailstudent@example.com'});
- const needProfile=await s.post('/api/account/email-otp/verify',{email:'emailstudent@example.com',code:'123456'});
- const sign=await s.post('/api/account/email-otp/verify',{email:'emailstudent@example.com',code:'123456',name:'Email Student'});
+ const needProfile=await s.post('/api/account/email-otp/verify',{email:'emailstudent@example.com',code:'123456',mode:'signup'});
+ const sign=await s.post('/api/account/email-otp/verify',{email:'emailstudent@example.com',code:'123456',mode:'signup',name:'Email Student',password:'ExamplePass123!'});
  const sentAgain=await l.post('/api/account/email-otp/send',{email:'emailstudent@example.com'});
- const login=await l.post('/api/account/email-otp/verify',{email:'emailstudent@example.com',code:'123456'});
+ const login=await l.post('/api/account/email-otp/verify',{email:'emailstudent@example.com',code:'123456',mode:'login'});
  const reset=await a.post(`/api/admin/users/${sign.value.user.id}/password`,{password:'NewStrongPass123'});
  const relog=await s.post('/api/account/login',{ident:'emailstudent@example.com',password:'NewStrongPass123'});
  const checkout=await s.post('/api/shop/checkout',{agree:true,items:['ch1-v1'],bill:{name:'Email Student',email:'emailstudent@example.com',state:'Tamil Nadu'}});

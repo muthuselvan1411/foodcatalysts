@@ -23,7 +23,7 @@ test('email sign-in: two registered devices, one active session', async () => {
   }
   async function signIn(c, name) {
     assert.equal((await c.post('/api/account/email-otp/send', { email: 'device@example.com' })).status, 200);
-    return c.post('/api/account/email-otp/verify', { email: 'device@example.com', code: '123456', ...(name ? { name } : {}) });
+    return c.post('/api/account/email-otp/verify', { email: 'device@example.com', code: '123456', mode: name ? 'signup' : 'login', ...(name ? { name, password: 'ExamplePass123!' } : {}) });
   }
   try {
     execFileSync(process.execPath, [path.join(root, 'scripts/first_run.js')], { env, stdio: 'ignore' });
@@ -31,9 +31,19 @@ test('email sign-in: two registered devices, one active session', async () => {
     let ready = false;
     for (let i = 0; i < 100; i++) { try { ready = (await fetch(base + '/healthz')).ok; if (ready) break; } catch (_) {} await new Promise(resolve => setTimeout(resolve, 100)); }
     assert.ok(ready, 'server started');
+    const loginPage = await (await fetch(base + '/login')).text();
+    const signupPage = await (await fetch(base + '/signup')).text();
+    assert.match(loginPage, /Welcome back/);
+    assert.match(loginPage, /Log in with an email code/);
+    assert.match(signupPage, /Create your account/);
+    assert.match(signupPage, /Create password/);
+    const unknown = client('Mozilla/5.0 (Linux; Android 14) Chrome/131.0');
+    assert.equal((await unknown.post('/api/account/email-otp/send', { email: 'unknown@example.com' })).status, 200);
+    assert.equal((await unknown.post('/api/account/email-otp/verify', { email: 'unknown@example.com', code: '123456', mode: 'login' })).status, 404);
     const a = client('Mozilla/5.0 (Linux; Android 14) Chrome/131.0'), b = client('Mozilla/5.0 (Windows NT 10.0) Chrome/131.0'), c = client('Mozilla/5.0 (iPhone) Safari/604.1');
     assert.equal((await signIn(a, 'Device Student')).status, 200);
     assert.equal((await signIn(b)).status, 200);
+    assert.equal((await b.post('/api/account/login', { ident: 'device@example.com', password: 'ExamplePass123!' })).status, 200);
     assert.equal((await a.get('/api/me/dashboard')).status, 401);
     assert.equal((await b.get('/api/me/dashboard')).status, 200);
     const me = await b.get('/api/account/me');
