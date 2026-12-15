@@ -222,7 +222,7 @@ r.get('/demo-classes', (req, res) => {
 r.get('/youtube-classes', (req, res) => {
   const series = db.prepare("SELECT * FROM links WHERE category='series' ORDER BY ord, id").all();
   const body = `<div class="wrap"><h1>YouTube classes and series</h1><p class="muted">Free classes on the Food Catalysts YouTube channel, organised as series.</p>${joinButtons()}
-    <div class="grid">${series.map(d => { const yt = ytEmbed(d.url); return `<div class="card"><b style="color:var(--navy)">${esc(d.title)}</b>${d.note ? `<div class="small muted">${esc(d.note)}</div>` : ''}
+    <div class="grid youtube-series-grid">${series.map(d => { const yt = ytEmbed(d.url); return `<div class="card"><b style="color:var(--navy)">${esc(d.title)}</b>${d.note ? `<div class="small muted">${esc(d.note)}</div>` : ''}
       ${yt ? `<div class="yt" style="margin-top:8px"><iframe src="${esc(yt.src)}" title="${esc(d.title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>` : ''}
       <a class="btn small red" style="margin-top:10px" href="${esc(d.url)}" target="_blank" rel="noopener">▶ Open on YouTube</a></div>`; }).join('') || `<div class="card">Visit our channel: <a href="${esc(cfg.YOUTUBE_URL)}" target="_blank" rel="noopener">${esc(cfg.YOUTUBE_URL)}</a></div>`}</div></div>`;
   res.send(layout({ req, title: 'YouTube Classes: FSO Exam Series by Food Catalysts', description: 'Free YouTube class series for TN FSO and FSSAI CFSO: PYQ explanations, daily MCQ explanations, FSS Act, microbiology and food preservation.',
