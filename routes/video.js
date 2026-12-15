@@ -2,6 +2,7 @@
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
+const { pipeline } = require('stream/promises');
 const { db, now, logEvent } = require('../lib/db');
 const { requireUser, canWatch, hasAnyPaid, hasProduct, clientIp } = require('../lib/auth');
 const { dirOf } = require('../lib/video');
@@ -14,6 +15,16 @@ let r2Storage;
 function r2() { return r2Storage || (r2Storage = new (require('../lib/storage').R2StorageProvider)()); }
 const r2Key = (id, name) => `videos/${id}/v1/${name}`;
 const signedGet = (id, name) => r2().createDownloadUrl(r2Key(id, name), { expiresIn: Number(process.env.R2_GET_URL_TTL || 90) });
+async function sendR2Media(res, video, name, type) {
+  if (cfg.LIVE_SITE) { res.set('Cache-Control', 'no-store'); return res.redirect(307, await signedGet(video.id, name)); }
+  // Local LAN origins change with Wi-Fi networks. Keep development playback same-origin.
+  res.set({ 'Content-Type': type, 'Cache-Control': 'no-store' });
+  try { await pipeline(await r2().download(r2Key(video.id, name)), res); }
+  catch (error) {
+    if (!res.headersSent) res.status(502).json({ error: 'Video storage is temporarily unavailable.' });
+    else res.destroy(error);
+  }
+}
 const qualityOk = (id, quality) => /^q\d{2,4}$/.test(quality) && !!db.prepare('SELECT 1 FROM video_renditions WHERE video_id=? AND height=?').get(id, Number(quality.slice(1)));
 async function playlistText(v, name) {
   if (v.storage !== 'r2') return fs.readFileSync(path.join(dirOf(v.id), name), 'utf8');
@@ -109,7 +120,7 @@ r.get('/:id/hls/:quality/key', async (req, res) => {
   const v = getVideo(req, res); if (!v || v.source !== 'hls') return;
   if (!qualityOk(v.id, req.params.quality)) return res.status(404).end();
   const name = `${req.params.quality}/enc.key`;
-  if (v.storage === 'r2') { res.set('Cache-Control', 'no-store'); return res.redirect(307, await signedGet(v.id, name)); }
+  if (v.storage === 'r2') return sendR2Media(res, v, name, 'application/octet-stream');
   res.set({ 'Content-Type': 'application/octet-stream', 'Cache-Control': 'no-store' }).send(fs.readFileSync(path.join(dirOf(v.id), name)));
 });
 r.get('/:id/hls/:quality/seg/:name', async (req, res) => {
@@ -117,7 +128,7 @@ r.get('/:id/hls/:quality/seg/:name', async (req, res) => {
   const v = getVideo(req, res); if (!v || v.source !== 'hls') return;
   if (!qualityOk(v.id, req.params.quality)) return res.status(404).end();
   const name = `${req.params.quality}/${req.params.name}`;
-  if (v.storage === 'r2') { res.set('Cache-Control', 'no-store'); return res.redirect(307, await signedGet(v.id, name)); }
+  if (v.storage === 'r2') return sendR2Media(res, v, name, 'video/mp2t');
   res.on('finish', () => { if (res.statusCode >= 200 && res.statusCode < 300) require('../lib/usage').record(Number(res.getHeader('Content-Length'))); });
   res.set({ 'Content-Type': 'video/mp2t', 'Cache-Control': 'private, max-age=3600' });
   res.sendFile(path.join(dirOf(v.id), name));
@@ -131,14 +142,14 @@ r.get('/:id/key', async (req, res) => {
   const k = req.user.id, t = now();
   const arr = (keyHits.get(k) || []).filter(x => t - x < 3600000); arr.push(t); keyHits.set(k, arr);
   if (arr.length > 60 && req.user.role !== 'admin') { logEvent(req.user.id, 'rate_limited', `video key ${v.id}`, clientIp(req)); return res.status(429).end(); }
-  if (v.storage === 'r2') { res.set('Cache-Control', 'no-store'); return res.redirect(307, await signedGet(v.id, 'enc.key')); }
+  if (v.storage === 'r2') return sendR2Media(res, v, 'enc.key', 'application/octet-stream');
   res.set({ 'Content-Type': 'application/octet-stream', 'Cache-Control': 'no-store' }).send(fs.readFileSync(path.join(dirOf(v.id), 'enc.key')));
 });
 
 r.get('/:id/seg/:name', async (req, res) => {
   if (!notDocument(req) || !/^seg\d+\.ts$/.test(req.params.name)) return res.status(403).end();
   const v = getVideo(req, res); if (!v || v.source !== 'hls') return;
-  if (v.storage === 'r2') { res.set('Cache-Control', 'no-store'); return res.redirect(307, await signedGet(v.id, req.params.name)); }
+  if (v.storage === 'r2') return sendR2Media(res, v, req.params.name, 'video/mp2t');
   res.on('finish', () => {
     if (res.statusCode >= 200 && res.statusCode < 300) require('../lib/usage').record(Number(res.getHeader('Content-Length')));
   });
