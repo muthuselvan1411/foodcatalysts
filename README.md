@@ -33,7 +33,7 @@ No website or app in the world can stop someone from **photographing the screen 
 | Right-click, copy, drag the image | Blocked. The page is painted on a canvas, so there's no image file to save. |
 | Open the page link in a new tab, or let a script or AI agent pull the book | Page requests only work from inside the reader. **Rate limits** (20 pages a minute, 350 a day) stop bulk scraping, and every limit hit is logged. |
 | Download a video class | No MP4 file is ever exposed. The video is cut into encrypted 6-second pieces, and the key goes only to the logged-in buyer (rate limited). The student's name, ID and phone number move across the video. For true DRM, which also blocks most screen recorders, connect VdoCipher (`VDOCIPHER_API_SECRET`). |
-| Share the login with friends | **2 devices per account** at most, **one active session** (a new login logs out the old one), and every login is logged. |
+| Share the login with friends | Only one device can be signed in at a time. Log out before signing in on another device; device history and login events are recorded. |
 | Screenshots / screen recording | **Android app:** fully blocked by the operating system (FLAG_SECURE). **Browser:** the page hides when the window loses focus or the PrintScreen key is pressed, but a browser can't fully block screenshots. |
 | Photo of the screen, or a leaked screenshot | **The student's name, masked phone number, ID and the date and time are burned into every page image**, across the whole page and in a footer strip. A leaked page shows exactly who leaked it. The Admin → *Trace a leak* tool lists everyone who opened a given page. |
 

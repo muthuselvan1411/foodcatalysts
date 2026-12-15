@@ -5,10 +5,10 @@ const os = require('os');
 const path = require('path');
 const { spawn, execFileSync } = require('child_process');
 
-test('email sign-in: two registered devices, one active session', async () => {
+test('another device must wait for logout; device history has no cap', async () => {
   const root = path.join(__dirname, '..'), data = fs.mkdtempSync(path.join(os.tmpdir(), 'fc-device-'));
   const port = 39000 + Math.floor(Math.random() * 1000), base = `http://127.0.0.1:${port}`;
-  const env = { ...process.env, DATA_DIR: data, PORT: String(port), NODE_ENV: 'test', LIVE_SITE: 'false', MAX_DEVICES: '2', SINGLE_SESSION: 'true', GMAIL_ADDRESS: '', GMAIL_APP_PASSWORD: '', RESEND_API_KEY: '' };
+  const env = { ...process.env, DATA_DIR: data, PORT: String(port), NODE_ENV: 'test', LIVE_SITE: 'false', MAX_DEVICES: '2', SINGLE_SESSION: 'false', GMAIL_ADDRESS: '', GMAIL_APP_PASSWORD: '', RESEND_API_KEY: '' };
   let server;
   function client(ua) {
     const jar = {};
@@ -40,18 +40,34 @@ test('email sign-in: two registered devices, one active session', async () => {
     const unknown = client('Mozilla/5.0 (Linux; Android 14) Chrome/131.0');
     assert.equal((await unknown.post('/api/account/email-otp/send', { email: 'unknown@example.com' })).status, 200);
     assert.equal((await unknown.post('/api/account/email-otp/verify', { email: 'unknown@example.com', code: '123456', mode: 'login' })).status, 404);
+    const adminA = client('Mozilla/5.0 (Windows NT 10.0) Chrome/131.0'), adminB = client('Mozilla/5.0 (Mac OS X) Safari/605.1');
+    const adminLogin = { ident: 'admin@foodcatalysts.local', password: 'Admin@12345' };
+    assert.equal((await adminA.post('/api/account/login', adminLogin)).status, 200);
+    assert.equal((await adminB.post('/api/account/login', adminLogin)).status, 401);
+    assert.equal((await adminA.post('/api/account/logout', {})).status, 200);
+    assert.equal((await adminB.post('/api/account/login', adminLogin)).status, 200);
     const a = client('Mozilla/5.0 (Linux; Android 14) Chrome/131.0'), b = client('Mozilla/5.0 (Windows NT 10.0) Chrome/131.0'), c = client('Mozilla/5.0 (iPhone) Safari/604.1');
     assert.equal((await signIn(a, 'Device Student')).status, 200);
-    assert.equal((await signIn(b)).status, 200);
+    assert.equal((await b.post('/api/account/login', { ident: 'device@example.com', password: 'ExamplePass123!' })).status, 401);
+    assert.equal((await signIn(b)).status, 403);
+    assert.equal((await a.get('/api/me/dashboard')).status, 200);
+    assert.equal((await a.post('/api/account/logout', {})).status, 200);
+    assert.equal((await b.post('/api/account/email-otp/verify', { email: 'device@example.com', code: '123456', mode: 'login' })).status, 200);
     assert.equal((await b.post('/api/account/login', { ident: 'device@example.com', password: 'ExamplePass123!' })).status, 200);
     assert.equal((await a.get('/api/me/dashboard')).status, 401);
     assert.equal((await b.get('/api/me/dashboard')).status, 200);
     const me = await b.get('/api/account/me');
     assert.equal(me.data.devices.length, 2);
-    assert.equal(me.data.devices.filter(d => d.current).length, 1);
+    assert.equal(me.data.devices.filter(d => d.active).length, 1);
     assert.ok(me.data.devices.every(d => d.last_seen && d.last_ip));
     assert.equal((await signIn(c)).status, 403);
     assert.equal((await b.get('/api/me/dashboard')).status, 200);
+    assert.equal((await b.post('/api/account/logout', {})).status, 200);
+    assert.equal((await c.post('/api/account/email-otp/verify', { email: 'device@example.com', code: '123456', mode: 'login' })).status, 200);
+    const after = await c.get('/api/account/me');
+    assert.equal(after.data.devices.length, 3);
+    assert.equal(after.data.devices.filter(d => d.active).length, 1);
+    assert.equal(after.data.devices.find(d => d.active).current, true);
   } finally {
     if (server) server.kill();
     await new Promise(resolve => setTimeout(resolve, 200));

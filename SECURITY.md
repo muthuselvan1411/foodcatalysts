@@ -10,7 +10,7 @@ This audit excludes payment investigation at the owner's request.
 - The public static directory is `public/`. Private SQLite data, PDFs, HLS segments and encryption keys live under `DATA_DIR`, outside that static directory on the VPS.
 - Upload routes enforce file size limits; PDF and image headers are checked. The app sets CSP, frame, content type, referrer and permissions headers.
 - SQLite queries use prepared statements for user-controlled values. SQLite WAL and a busy timeout are enabled.
-- Student login ends the previous active session when `SINGLE_SESSION=true`. The default `MAX_DEVICES=2` counts registered devices that may alternate; it does not allow two simultaneous sessions. Device label, first and last seen time, last IP and user-agent are stored. A browser cookie is not a tamper-resistant device identity.
+- A login from another device is refused while an active session exists. The student must log out on the current device first; expired sessions no longer block access. There is no lifetime cap on recorded devices. Device label, first and last seen time, last IP and user-agent are stored. A browser cookie is not a tamper-resistant device identity.
 
 ## Deployment controls
 

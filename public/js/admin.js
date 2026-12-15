@@ -210,7 +210,7 @@ Answer: C`;
 
   tabs.alerts = async () => {
     const { events } = await FC.api('/api/admin/events');
-    const label = { rate_limited: 'Reading too fast (possible scraping)', device_limit: 'Tried a new device beyond the limit', session_replaced: 'Logged in elsewhere (old session closed)', print_attempt: 'Tried to print',
+    const label = { rate_limited: 'Reading too fast (possible scraping)', device_limit: 'Tried a new device beyond the old limit', login_blocked_active_device: 'Tried to log in before logging out on another device', session_replaced: 'Logged in elsewhere (old session closed)', print_attempt: 'Tried to print',
       save_attempt: 'Tried to save page', screenshot_key: 'Pressed the screenshot key', devtools: 'Opened developer tools', copy_attempt: 'Tried to copy', exam_violation: 'Left the exam screen', payment_bad_signature: 'Fake payment attempt' };
     P.innerHTML = `<div class="card" style="padding:0;overflow:auto"><table><tr><th>Time</th><th>Student</th><th>What happened</th><th>Detail</th><th>IP</th></tr>
       ${events.map(e => `<tr><td class="small">${FC.date(e.ts)}</td><td>${e.user_id ? `${FC.esc(e.name || '')} <span class="small muted">(ID ${e.user_id}, ${FC.esc(e.phone || '')})</span>` : '—'}</td>

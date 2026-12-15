@@ -9,7 +9,7 @@ Updated 14 December 2026 for the owner's latest correction. The product is **one
 | Website | Static HTML/CSS/JavaScript; server-rendered public pages; HLS.js player |
 | Backend | Express 5 with account, admin, book, exam, shop, video and student routes |
 | Data | SQLite with WAL and busy timeout; persistent `DATA_DIR` holds database, media and backups |
-| Identity | Email OTP or password; HttpOnly session cookies; one active student session; configurable registered-device limit |
+| Identity | Email OTP or password; HttpOnly session cookies; one active device at a time, with logout required before another device signs in |
 | Video | FFmpeg creates AES-128 HLS at available 360p/480p/720p levels (optional 1080p); older single-rendition videos remain playable. Local and R2 routes check access for playlists, keys and segments. |
 | Books | MuPDF renders pages and burns a personalized student watermark into images on the VPS |
 | PWA | Manifest, branded icons, public-only service worker, offline fallback and install/update UI |
@@ -32,7 +32,7 @@ The owner requires online streaming with intelligent temporary buffering, **not 
 ## Work completed locally
 
 - Saved a consistent SQLite backup in `data/backups`. No original media was deleted.
-- Replaced the old mobile-OTP device test with an email-OTP test. It passes one active session, two registered-device limit, third-device refusal and stored last-seen details.
+- Replaced the old mobile-OTP device test with an email-OTP test. It covers logout before moving devices, third-device access after logout and stored last-seen details.
 - Added local/R2 private storage adapters and official S3-compatible SDK packages. Local storage and offline presigned URL tests run without Cloudflare credentials.
 - Added PWA manifest, icons, service worker, offline fallback, and installation/update UI. The service worker caches public static files only; payment and authenticated content are not cached. Local HTTP checks return 200 for its assets.
 - Added a per-video `storage` field (`local` by default). For an explicitly activated R2 video, the existing playlist route reads the small playlist from R2; the segment and key routes check entitlement and redirect to short-lived R2 GET URLs. The local path remains the default and fallback during migration.

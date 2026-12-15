@@ -72,7 +72,7 @@ r.get('/overview', (req, res) => {
     videos: c("SELECT COUNT(*) c FROM videos WHERE status='ready'"), products: c('SELECT COUNT(*) c FROM products WHERE active=1'),
     quizDays: c('SELECT COUNT(*) c FROM quiz_days'), quizDaysReady: c('SELECT COUNT(*) c FROM quiz_days WHERE test_id IS NOT NULL OR video_id IS NOT NULL'),
     pages: c('SELECT COUNT(*) c FROM pages WHERE published=1'), payments: !!cfg.RAZORPAY_KEY_ID, demo: require('../lib/chrome').demoFlags().any, seo: !!cfg.GOOGLE_SITE_VERIFICATION,
-    alerts24h: c(`SELECT COUNT(*) c FROM events WHERE ts > ${now() - 86400000} AND kind IN ('rate_limited','device_limit','print_attempt','devtools','screenshot_key','exam_violation','payment_bad_signature','save_attempt')`),
+    alerts24h: c(`SELECT COUNT(*) c FROM events WHERE ts > ${now() - 86400000} AND kind IN ('rate_limited','device_limit','login_blocked_active_device','print_attempt','devtools','screenshot_key','exam_violation','payment_bad_signature','save_attempt')`),
   });
 });
 

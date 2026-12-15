@@ -168,7 +168,7 @@ function faqList() {
     ['I bought one book; can I upgrade?', 'Yes. The amount you already paid is deducted when you upgrade to a bigger pack.'],
     ['How do I pay?', "UPI, debit/credit card, net banking or wallet through Razorpay's secure payment window."],
     ['Payment failed but money was deducted?', 'Write to us with the payment ID. Such amounts are normally reversed automatically by the bank.'],
-    ['Can I share my login?', `No. Accounts are personal; logins are limited to ${cfg.MAX_DEVICES} devices.`],
+    ['Can I share my login?', 'No. Accounts are personal. Log out before signing in on another device; only one device can be signed in at a time.'],
   ];
 }
 const faqHtml = list => `<div class="faq">${list.map(([q, a]) => `<details class="reveal"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`;
@@ -621,7 +621,7 @@ function legalText(slug) {
 Everything you buy (classes, books, tests and solutions) is licensed to you for **personal study only**. You may not copy, download, record, screenshot, share, resell or upload any part of it. Your name and phone number are printed on every page you view, and access logs are kept.
 
 ## Your account
-- One account is for one person. Logins are limited to **${cfg.MAX_DEVICES} devices**, and only one session is active at a time.
+- One account is for one person. Only one device can be signed in at a time. Log out before signing in on another device.
 - Sharing your login, or using tools to copy content, can lead to your account being blocked without refund.
 
 ## Validity
@@ -640,7 +640,7 @@ Contact: ${mail}`],
     privacy: ['Privacy Policy', `**${biz}** collects only what is needed to run your account and orders.
 
 ## What we collect
-Your name, e-mail, state (for invoices), your purchases, your test answers and scores, and basic device information used to enforce the device limit and stop account sharing.
+Your name, e-mail, state (for invoices), your purchases, your test answers and scores, and basic device information used to enforce one active device at a time and stop account sharing.
 
 ## Why
 To give you access to what you bought, send receipts and invoices, show your progress and rank, and prevent misuse.

@@ -137,10 +137,12 @@ r.get('/me', (req, res) => {
   if (!req.user) return res.json({ user: null, site: cfg.SITE_NAME, social, ...(req.loggedOutReason ? { loggedOutReason: req.loggedOutReason } : {}) });
   const products = db.prepare(`SELECT p.id, p.title, e.expires_at FROM entitlements e JOIN products p ON p.id=e.product_id
     WHERE e.user_id=? AND e.revoked=0 AND (e.expires_at IS NULL OR e.expires_at > ?)`).all(req.user.id, now());
-  const devices = db.prepare('SELECT device_id,label,first_seen,last_seen,last_ip FROM devices WHERE user_id=? ORDER BY COALESCE(last_seen,first_seen) DESC').all(req.user.id)
-    .map(d => ({ label: d.label, first_seen: d.first_seen, last_seen: d.last_seen, last_ip: d.last_ip, current: d.device_id === req.cookies.fcdev }));
+  const devices = db.prepare(`SELECT d.device_id,d.label,d.first_seen,d.last_seen,d.last_ip,
+    EXISTS(SELECT 1 FROM sessions s WHERE s.user_id=d.user_id AND s.device_id=d.device_id AND s.ended IS NULL AND s.last_seen>?) active
+    FROM devices d WHERE d.user_id=? ORDER BY COALESCE(d.last_seen,d.first_seen) DESC`).all(now() - cfg.SESSION_DAYS * 86400000, req.user.id)
+    .map(d => ({ label: d.label, first_seen: d.first_seen, last_seen: d.last_seen, last_ip: d.last_ip, current: d.device_id === req.cookies.fcdev, active: !!d.active }));
   const extra = db.prepare('SELECT exam_target, state, created_at FROM users WHERE id=?').get(req.user.id);
-  res.json({ user: { ...req.user, ...extra }, products, devices, maxDevices: cfg.MAX_DEVICES, site: cfg.SITE_NAME, social });
+  res.json({ user: { ...req.user, ...extra }, products, devices, site: cfg.SITE_NAME, social });
 });
 
 // Catalogue: products for sale, with what each contains
