@@ -6,7 +6,7 @@
   try { info = await FC.api('/api/video/' + id); } catch (e) { FC.show(msg, e.message); return; }
   document.getElementById('vtitle').textContent = info.title;
   document.title = info.title + ' | Food Catalysts';
-  FC.protect({ blurHide: false });
+  FC.protect();
   const $ = x => document.getElementById(x);
   const player = $('player'), vid = $('vid'), wm = $('mwm'), state = $('playerstate'), seek = $('seek');
   const fmt = t => Number.isFinite(t) && t >= 0 ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}` : '0:00';

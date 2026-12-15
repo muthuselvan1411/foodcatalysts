@@ -138,7 +138,7 @@
   setInterval(async () => { try { const s = await FC.api(`/api/exam/attempts/${aid}/state`); if (s.attempt.submitted) toResult(); endsAt = s.attempt.endsAt; } catch (_) {} }, 60000);
 
   // integrity: full screen, tab switches, screenshots
-  FC.protect({ blurHide: false, onViolation: k => violation(k) });
+  FC.protect({ onViolation: k => violation(k) });
   let lastV = 0;
   async function violation(kind) {
     if (finished || Date.now() - lastV < 2000) return;

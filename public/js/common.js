@@ -46,37 +46,25 @@ const FC = {
 
   signal(kind, detail) { fetch('/api/account/signal', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, detail }) }).catch(() => {}); },
 
-  // Copy protection for pages that show paid content.
-  // onHide/onShow let the page blank its content when the window loses focus.
-  protect({ blurHide = true, onViolation } = {}) {
+  // Discourage casual copying. A website cannot alter an OS-level screenshot after capture.
+  protect({ onViolation } = {}) {
     document.body.classList.add('protected');
     let shield = document.getElementById('shield');
     if (!shield) { shield = document.createElement('div'); shield.id = 'shield'; document.body.appendChild(shield); }
-    const hide = (why) => { shield.innerHTML = `<div>🔒 Content hidden</div><div class="small" style="margin-top:8px;opacity:.8">${why}<br>Click here to continue.</div>`; shield.classList.add('on'); };
+    const hide = (why) => { shield.innerHTML = `<div>Content hidden</div><div class="small" style="margin-top:8px;opacity:.8">${why}<br>Click here to continue.</div>`; shield.classList.add('on'); };
     shield.onclick = () => shield.classList.remove('on');
     const block = e => { e.preventDefault(); e.stopPropagation(); return false; };
     ['contextmenu', 'copy', 'cut', 'dragstart', 'selectstart'].forEach(ev => document.addEventListener(ev, e => { if (ev === 'copy' || ev === 'cut') FC.signal('copy_attempt'); return block(e); }, true));
     document.addEventListener('keydown', e => {
       const k = (e.key || '').toLowerCase(), c = e.ctrlKey || e.metaKey;
       if (k === 'printscreen' || (e.metaKey && e.shiftKey && ['3', '4', '5', 's'].includes(k)) || (e.key === 'PrintScreen')) {
-        hide('Screenshots are not allowed. Your name is printed on every page.'); FC.signal('screenshot_key'); onViolation && onViolation('screenshot_key');
-        try { navigator.clipboard.writeText(''); } catch (_) {}
-        return block(e);
+        FC.signal('screenshot_key'); onViolation && onViolation('screenshot_key');
+        return;
       }
       if (c && ['p', 's', 'c', 'u', 'a', 'x'].includes(k)) { if (k === 'p') FC.signal('print_attempt'); if (k === 's') FC.signal('save_attempt'); return block(e); }
       if (k === 'f12' || (c && e.shiftKey && ['i', 'j', 'c', 'k'].includes(k))) { FC.signal('devtools', 'shortcut'); return block(e); }
     }, true);
-    document.addEventListener('keyup', e => { if (e.key === 'PrintScreen') { try { navigator.clipboard.writeText(''); } catch (_) {} } }, true);
     window.addEventListener('beforeprint', () => { FC.signal('print_attempt'); hide('Printing is disabled.'); });
-    if (blurHide) {
-      window.addEventListener('blur', () => { hide('The window lost focus (another app, a screenshot tool or a screen recorder).'); });
-      document.addEventListener('visibilitychange', () => { if (document.hidden) hide('You switched away from this page.'); });
-    }
-    // devtools heuristic (docked panel changes the inner size a lot)
-    setInterval(() => {
-      const gap = Math.max(window.outerWidth - window.innerWidth, window.outerHeight - window.innerHeight);
-      if (gap > 200 && !FC._dt) { FC._dt = 1; FC.signal('devtools', 'size'); hide('Please close developer tools to continue.'); }
-    }, 2000);
   },
 
   // A light on-screen watermark layer (the real watermark is inside the page image)
