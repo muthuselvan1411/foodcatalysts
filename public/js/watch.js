@@ -18,7 +18,7 @@
     collapse: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h5V3m13 5h-5V3M3 16h5v5m13-5h-5v5"/></svg>'
   };
   const fmt = t => Number.isFinite(t) && t >= 0 ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}` : '0:00';
-  let hls, destroyed = false, loadStopped = false, retry = 0, retryTimer, hideTimer, pauseTimer, resumeAt = 0, lastSave = 0, played = 0, lastMedia = 0;
+  let hls, destroyed = false, loadStopped = false, retry = 0, retryTimer, hideTimer, pauseTimer, resumeAt = 0, lastSave = 0, played = 0, lastMedia = 0, scrubbing = false;
   const status = (s, show = true) => { state.textContent = s; state.classList.toggle('on', show); };
   wm.textContent = `${info.viewer.name} · ID ${info.viewer.id} · ${info.viewer.phone}`;
   const moveWm = () => { wm.style.top = (6 + Math.random() * 72) + '%'; wm.style.left = (3 + Math.random() * 50) + '%'; };
@@ -28,8 +28,11 @@
   const setControls = () => { player.classList.remove('controls-hidden'); clearTimeout(hideTimer); if (!vid.paused) hideTimer = setTimeout(() => { if (!player.matches(':focus-within')) player.classList.add('controls-hidden'); }, 3500); };
   player.addEventListener('pointermove', setControls); player.addEventListener('pointerdown', setControls);
   const update = () => {
-    $('currenttime').textContent = fmt(vid.currentTime); $('duration').textContent = fmt(vid.duration);
-    seek.value = vid.duration ? Math.round(1000 * vid.currentTime / vid.duration) : 0;
+    if (!scrubbing) {
+      $('currenttime').textContent = fmt(vid.currentTime);
+      seek.value = vid.duration ? Math.round(1000 * vid.currentTime / vid.duration) : 0;
+    }
+    $('duration').textContent = fmt(vid.duration);
     let end = 0;
     for (let i = 0; i < vid.buffered.length; i++) if (vid.buffered.start(i) <= vid.currentTime + 0.5) end = vid.buffered.end(i);
     $('playerbuffered').style.width = vid.duration ? Math.min(100, end / vid.duration * 100) + '%' : '0%';
@@ -45,8 +48,18 @@
   $('mute').onclick = () => { vid.muted = !vid.muted; update(); };
   $('volume').oninput = e => { vid.volume = Number(e.target.value) / 100; vid.muted = false; update(); };
   $('speed').onchange = e => { vid.playbackRate = Number(e.target.value); };
-  seek.oninput = () => { $('currenttime').textContent = fmt(Number(seek.value) * (vid.duration || 0) / 1000); };
-  seek.onchange = () => { if (vid.duration) vid.currentTime = Number(seek.value) * vid.duration / 1000; lastMedia = vid.currentTime; setControls(); saveProgress(); };
+  const seekToSlider = () => {
+    if (!Number.isFinite(vid.duration) || vid.duration <= 0) return;
+    const target = Math.min(vid.duration, Math.max(0, Number(seek.value) * vid.duration / 1000));
+    $('currenttime').textContent = fmt(target);
+    if (Math.abs(vid.currentTime - target) > 0.25) vid.currentTime = target;
+    lastMedia = target;
+    setControls();
+  };
+  seek.addEventListener('pointerdown', () => { scrubbing = true; setControls(); });
+  seek.addEventListener('input', () => { scrubbing = true; seekToSlider(); });
+  seek.addEventListener('change', () => { seekToSlider(); scrubbing = false; update(); saveProgress(); });
+  for (const event of ['pointercancel', 'blur']) seek.addEventListener(event, () => { scrubbing = false; update(); });
 
   const realFs = !!(player.requestFullscreen || player.webkitRequestFullscreen);
   const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement) || player.classList.contains('fill');

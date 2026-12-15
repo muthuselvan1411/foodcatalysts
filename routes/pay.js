@@ -28,7 +28,7 @@ r.post('/webhook', express.raw({ type: '*/*' }), (req, res) => {
   } else if (ev.event === 'refund.processed') {
     const rf = ev.payload.refund && ev.payload.refund.entity;
     const o = rf && db.prepare('SELECT * FROM orders WHERE rp_payment_id=?').get(rf.payment_id);
-    if (o && o.refund_status !== 'refunded') { try { store.refundOrder(o.id, rf.amount, 'Razorpay refund ' + rf.id); } catch (_) {} }
+    if (o) { try { store.refundOrder(o.id, rf.amount, 'Razorpay refund ' + rf.id, rf.id); } catch (_) {} }
   }
   res.json({ ok: true });
 });

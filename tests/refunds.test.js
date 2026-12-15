@@ -1,0 +1,31 @@
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'fc-refunds-'));
+process.env.NODE_ENV = 'test';
+const { db, now } = require('../lib/db');
+const store = require('../lib/store');
+store.seedStore();
+
+const userId = Number(db.prepare("INSERT INTO users(name,email,phone,pass_hash,created_at) VALUES ('Buyer','buyer@example.test','7000000001','x',?)").run(now()).lastInsertRowid);
+const product = db.prepare('SELECT id,title FROM products LIMIT 1').get();
+const amount = 10000;
+const quote = { lines: [{ product_id: product.id, title: product.title, mrp: amount, price: amount, credit: 0, special: 0, discount: 0, paid: amount, kind: 'item' }], total: amount, subtotal: amount, credit: 0, special: 0, discount: 0, gst: 0 };
+const order = store.createOrder({ id: userId }, quote, { name: 'Buyer', email: 'buyer@example.test', phone: '7000000001', state: 'Tamil Nadu' }, 'demo');
+store.fulfil(order.id, 'pay_test_refund', 'test');
+const access = () => db.prepare('SELECT revoked FROM entitlements WHERE user_id=? AND product_id=? ORDER BY id DESC LIMIT 1').get(userId, product.id).revoked;
+assert.strictEqual(access(), 0);
+let result = store.refundOrder(order.id, 2500, 'test partial', 'rf_test_1');
+assert.strictEqual(result.refund_paise, 2500);
+assert.strictEqual(result.refund_status, 'partial');
+assert.strictEqual(access(), 0);
+result = store.refundOrder(order.id, 2500, 'duplicate webhook', 'rf_test_1');
+assert.strictEqual(result.refund_paise, 2500);
+assert.throws(() => store.refundOrder(order.id, 7501, 'too much', 'rf_test_bad'));
+result = store.refundOrder(order.id, 7500, 'final', 'rf_test_2');
+assert.strictEqual(result.refund_paise, amount);
+assert.strictEqual(result.refund_status, 'refunded');
+assert.strictEqual(access(), 1);
+console.log('Refund recording, duplicate webhook, balance limit, and access: OK');

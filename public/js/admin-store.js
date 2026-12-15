@@ -99,15 +99,15 @@ window.FCAdminStore = function ({ tabs, P, ok, err }) {
       <div class="card" style="padding:0;overflow:auto"><table><tr><th>Order</th><th>Student</th><th>Items</th><th>Amount</th><th>Status</th><th></th></tr>
       ${orders.map(o => `<tr><td><b>${e(o.order_no)}</b><div class="small muted">${FC.date(o.created_at)}${o.mode === 'demo' ? ' · DEMO' : ''}</div><div class="small muted">${e(o.rp_payment_id || '')}</div></td><td>${e(o.name)}<div class="small muted">${e(o.phone)}</div></td>
         <td class="small">${o.items.map(i => e(i.title) + (i.kind !== 'item' ? ` (${i.kind})` : '')).join('<br>')}${o.coupon ? `<br><span class="muted">Coupon ${e(o.coupon)}</span>` : ''}</td><td>${R(o.amount_paise)}</td>
-        <td>${o.refund_status ? '<span class="pill red">refunded</span>' : `<span class="pill ${o.status === 'paid' ? 'free' : 'locked'}">${o.status}</span>`}${o.fail_reason ? `<div class="small muted">${e(o.fail_reason)}</div>` : ''}</td>
-        <td>${o.status === 'paid' ? `<a class="btn small ghost" target="_blank" href="/invoice/${encodeURIComponent(o.order_no)}">Invoice</a>${o.refund_status ? '' : ` <button class="btn small red" data-rf="${o.id}" data-amt="${rs(o.amount_paise)}">Refund</button>`}` : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">No orders.</td></tr>'}</table></div>
-      <p class="small muted">Refund sends the money back through Razorpay (live orders) and locks the products again.</p>`;
+        <td>${o.refund_status ? `<span class="pill red">${e(o.refund_status)}</span><div class="small muted">${R(o.refund_paise || 0)} refunded</div>` : `<span class="pill ${o.status === 'paid' ? 'free' : 'locked'}">${o.status}</span>`}${o.fail_reason ? `<div class="small muted">${e(o.fail_reason)}</div>` : ''}</td>
+        <td>${o.status === 'paid' ? `<a class="btn small ghost" target="_blank" href="/invoice/${encodeURIComponent(o.order_no)}">Invoice</a>${o.amount_paise > (o.refund_paise || 0) ? ` <button class="btn small red" data-rf="${o.id}" data-amt="${rs(o.amount_paise - (o.refund_paise || 0))}">Refund</button>` : ''}` : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">No orders.</td></tr>'}</table></div>
+      <p class="small muted">Live refunds go through Razorpay. A partial refund keeps access active; a full refund removes access from this order.</p>`;
     const go = () => tabs.orders(P.querySelector('#oq').value, P.querySelector('#os').value, P.querySelector('#om').value);
     P.querySelector('#ogo').onclick = go;
     P.querySelectorAll('[data-rf]').forEach(b => { b.onclick = async () => {
-      const amt = prompt('Refund amount in ₹ (full amount shown). The products in this order will be locked again.', b.dataset.amt);
+      const amt = prompt('Refund amount in ₹ (remaining balance shown). A full refund removes access for this order.', b.dataset.amt);
       if (amt === null) return;
-      try { await api(`/orders/${b.dataset.rf}/refund`, { method: 'POST', body: { amount: amt } }); ok('Refund done. Access removed.'); go(); } catch (x) { err(x); }
+      try { const result = await api(`/orders/${b.dataset.rf}/refund`, { method: 'POST', body: { amount: amt } }); ok(result.refund_status === 'refunded' ? 'Full refund recorded. Access removed.' : 'Partial refund recorded. Access remains active.'); go(); } catch (x) { err(x); }
     }; });
   };
 

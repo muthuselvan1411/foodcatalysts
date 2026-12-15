@@ -391,18 +391,22 @@ r.get('/orders', (req, res) => {
 r.post('/orders/:id/refund', async (req, res) => {
   const o = db.prepare('SELECT * FROM orders WHERE id=?').get(Number(req.params.id));
   if (!o || o.status !== 'paid') return res.status(400).json({ error: 'Only paid orders can be refunded.' });
-  if (o.refund_status === 'refunded') return res.status(400).json({ error: 'Already refunded.' });
-  const amount = req.body && req.body.amount ? Math.min(paise(req.body.amount), o.amount_paise) : o.amount_paise;
+  const remaining = o.amount_paise - (o.refund_paise || 0);
+  if (remaining <= 0) return res.status(400).json({ error: 'Already refunded.' });
+  const amount = req.body && req.body.amount ? paise(req.body.amount) : remaining;
+  if (!Number.isInteger(amount) || amount <= 0 || amount > remaining) return res.status(400).json({ error: 'Enter a refund amount up to the remaining balance.' });
+  let refundId;
   if (o.mode === 'live' && o.rp_payment_id && cfg.RAZORPAY_KEY_ID && !String(o.rp_payment_id).startsWith('free-')) {
     try {
       const auth = Buffer.from(`${cfg.RAZORPAY_KEY_ID}:${cfg.RAZORPAY_KEY_SECRET}`).toString('base64');
       const resp = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(o.rp_payment_id)}/refund`, { method: 'POST', headers: { Authorization: 'Basic ' + auth, 'Content-Type': 'application/json' }, body: JSON.stringify({ amount, notes: { order_no: o.order_no } }) });
       const data = await resp.json();
       if (!resp.ok) return res.status(502).json({ error: 'Razorpay: ' + ((data.error && data.error.description) || 'refund failed') });
+      refundId = data.id;
     } catch (e) { return res.status(502).json({ error: 'Razorpay could not be reached: ' + e.message }); }
   }
-  store.refundOrder(o.id, amount, `by admin ${req.user.id}`);
-  res.json({ ok: true });
+  const updated = store.refundOrder(o.id, amount, `by admin ${req.user.id}`, refundId);
+  res.json({ ok: true, refund_status: updated.refund_status, refund_paise: updated.refund_paise });
 });
 
 // ---------------------------------------------------------------- buyers: one row per course bought, with Excel download
