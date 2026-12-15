@@ -9,6 +9,14 @@
   FC.protect();
   const $ = x => document.getElementById(x);
   const player = $('player'), vid = $('vid'), wm = $('mwm'), state = $('playerstate'), seek = $('seek');
+  const icon = {
+    play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5a1 1 0 0 1 1.5-.86l10 6.5a1 1 0 0 1 0 1.72l-10 6.5A1 1 0 0 1 8 18.5z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>',
+    volume: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM17 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></svg>',
+    muted: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6m0-6-5 6"/></svg>',
+    expand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>',
+    collapse: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h5V3m13 5h-5V3M3 16h5v5m13-5h-5v5"/></svg>'
+  };
   const fmt = t => Number.isFinite(t) && t >= 0 ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}` : '0:00';
   let hls, destroyed = false, loadStopped = false, retry = 0, retryTimer, hideTimer, pauseTimer, resumeAt = 0, lastSave = 0, played = 0, lastMedia = 0;
   const status = (s, show = true) => { state.textContent = s; state.classList.toggle('on', show); };
@@ -26,8 +34,8 @@
     for (let i = 0; i < vid.buffered.length; i++) if (vid.buffered.start(i) <= vid.currentTime + 0.5) end = vid.buffered.end(i);
     $('playerbuffered').style.width = vid.duration ? Math.min(100, end / vid.duration * 100) + '%' : '0%';
     player.classList.toggle('playing', !vid.paused);
-    $('playpause').textContent = vid.paused ? 'Play' : 'Pause'; $('playpause').setAttribute('aria-label', vid.paused ? 'Play' : 'Pause');
-    $('mute').textContent = vid.muted || vid.volume === 0 ? 'Muted' : 'Sound';
+    $('playpause').innerHTML = vid.paused ? icon.play : icon.pause; $('playpause').setAttribute('aria-label', vid.paused ? 'Play' : 'Pause'); $('playpause').title = vid.paused ? 'Play' : 'Pause';
+    const muted = vid.muted || vid.volume === 0; $('mute').innerHTML = muted ? icon.muted : icon.volume; $('mute').setAttribute('aria-label', muted ? 'Unmute' : 'Mute'); $('mute').title = muted ? 'Unmute' : 'Mute';
   };
   const play = () => { vid.play().catch(() => { status('Tap Play to start the lecture.'); }); };
   const toggle = () => vid.paused ? play() : vid.pause();
@@ -42,7 +50,7 @@
 
   const realFs = !!(player.requestFullscreen || player.webkitRequestFullscreen);
   const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement) || player.classList.contains('fill');
-  const fsLabel = () => { $('fsbtn').textContent = isFs() ? 'Exit full screen' : 'Full screen'; };
+  const fsLabel = () => { const label = isFs() ? 'Exit full screen' : 'Full screen'; $('fsbtn').innerHTML = isFs() ? icon.collapse : icon.expand; $('fsbtn').setAttribute('aria-label', label); $('fsbtn').title = label; };
   const fill = on => { player.classList.toggle('fill', on); document.body.style.overflow = on ? 'hidden' : ''; fsLabel(); };
   const toggleFs = () => {
     if (isFs()) { if (player.classList.contains('fill')) fill(false); else (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
@@ -153,5 +161,5 @@
   } else if (vid.canPlayType('application/vnd.apple.mpegurl')) {
     vid.src = src; $('quality').innerHTML = '<option>Auto</option>'; $('quality').disabled = true;
   } else status('This browser cannot play HLS video. Please use Chrome, Edge, or Safari.');
-  update();
+  update(); fsLabel();
 })().catch(e => { const m = document.getElementById('msg'); if (m) FC.show(m, e.message); });
