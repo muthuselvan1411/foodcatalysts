@@ -87,7 +87,7 @@ th{background:#faf6ec;color:var(--purple);font-family:var(--head);font-weight:60
 .dd .menu a b{display:block;color:var(--purple);font-family:var(--head);font-weight:600}
 .headact{display:flex;align-items:center;gap:8px}
 .headact .login{background:var(--lime);color:var(--purple);border-radius:11px;padding:9px 14px;font:700 14px var(--head);text-decoration:none}
-.cartbtn{position:relative;color:#fff;text-decoration:none;font-size:21px;padding:6px 9px;border-radius:10px;line-height:1}
+.cartbtn{position:relative;color:#fff;text-decoration:none;font-size:21px;padding:6px 9px;border-radius:10px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
 .cartbtn:hover{background:rgba(255,255,255,.12)}
 .cartbtn .n{position:absolute;top:-2px;right:-3px;background:var(--red);color:#fff;font:700 11px var(--body);border-radius:99px;min-width:19px;height:19px;display:flex;align-items:center;justify-content:center;padding:0 5px}
 .cartbtn .n:empty,.cartbtn .n[data-n="0"]{display:none}
@@ -620,6 +620,20 @@ body[data-page=viewer] .sitehead .brand img{width:34px;height:34px}
 .pwa-ios button,.pwa-update button{background:#c6f46b;color:#2b1745;border:0;border-radius:8px;padding:8px 11px;font-weight:700;cursor:pointer}
 .install-head{color:#2b1745;background:#c6f46b;border-radius:10px;padding:8px 10px;text-decoration:none;font:700 13px system-ui;white-space:nowrap}
 .nav-install{display:none}
+@media(min-width:981px){
+  .sitehead .in{max-width:1280px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:18px;row-gap:2px;padding:12px 20px 8px}
+  .sitehead .brand{grid-column:1;grid-row:1;justify-self:start;margin-right:0;font-size:19px;white-space:nowrap}
+  .sitehead .brand img{width:46px;height:46px;flex:none}
+  .sitehead .brand small{font-size:11px;white-space:normal}
+  .sitehead nav{grid-column:1/-1;grid-row:2;justify-content:center;gap:14px;border-top:1px solid rgba(255,255,255,.13);padding-top:6px}
+  .sitehead nav>a,.sitehead nav>.dd>button{white-space:nowrap;font-size:14px;padding:8px 12px;line-height:1.25}
+  .sitehead .install-head{grid-column:2;grid-row:1}
+  .sitehead .headact{grid-column:3;grid-row:1;justify-self:end;white-space:nowrap}
+  .headact .signup,.headact .login{display:inline-flex;align-items:center;justify-content:center;min-height:38px;white-space:nowrap}
+  .headact .signup{padding:8px 15px}
+  .headact .login{padding:8px 15px}
+  .subnav{top:112px}
+}
 @media(max-width:1100px){.install-head{display:none}}
 @media(max-width:980px){
   .install-head{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:7px 10px;flex:none}
